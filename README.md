@@ -1,6 +1,6 @@
 # RASD
 
-RASD generates connected synthetic datasets for software testing and research. We built it for the **Tuwaiq and Replit Hackathon**.
+RASD creates synthetic test data for employee, online store and university databases. We built it for the **Tuwaiq and Replit Hackathon**.
 
 **Team:** [@mohamed-alghazi](https://github.com/mohamed-alghazi) · [@mirroredmohammed](https://github.com/mirroredmohammed) · [@aysaama](https://github.com/aysaama)
 
@@ -8,11 +8,9 @@ RASD generates connected synthetic datasets for software testing and research. W
 
 ## How it works
 
-- **Quick generation** lets you pick an employee, commerce or university template. Set the record count, review the tables and generate your data. You can also upload SQL, Prisma, SQLite or a project ZIP.
-- **Saudi localization** adapts supported names, cities and contact details while preserving identifiers and relationships. Economic estimates are labeled separately from sourced values.
-- **Chat** turns your requirements into a plan you can edit and approve.
+Choose the university template and enter 24 students. RASD creates 24 student records and links each one to a department, a faculty and a university.
 
-RASD checks table relationships and supported calculations before exporting JSON, CSV, Excel or SQL.
+You can also upload a schema or ask the AI assistant to draft a plan. Review the plan, then generate and export the data as JSON, CSV, Excel or SQL.
 
 ## Run locally
 
@@ -25,9 +23,9 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. To generate a first dataset without API keys, choose **التوليد السريع**, select **الجامعات**, enter 24 students and review the plan. After generation, download JSON to inspect the student records.
+Open the address printed by Vite. Templates work without an API key.
 
-Chat requires a configured AI provider. Tavily is optional for live research. Keep credentials in a private environment file.
+To enable chat with the default provider, copy `.env.example` to `.env`, set `OPENAI_API_KEY` and restart the server. Live web research also needs `TAVILY_API_KEY`.
 
 ## Tests and build
 
@@ -35,9 +33,5 @@ Chat requires a configured AI provider. Tavily is optional for live research. Ke
 npm test
 npm run build
 ```
-
-## Built with
-
-TypeScript · React · Vite · Node.js · Fastify · OpenRouter · Tavily
 
 [Development guide](docs/DEVELOPMENT.md) · [API reference](docs/API.md)
