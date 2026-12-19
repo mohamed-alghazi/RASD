@@ -1,31 +1,43 @@
-# RASD | AI-Powered Data Platform
+# RASD
 
-Developed with my team for the **Tuwaiq and Replit Hackathon**.
+RASD generates connected synthetic datasets for software testing and research. We built it for the **Tuwaiq and Replit Hackathon**.
 
 **Team:** [@mohamed-alghazi](https://github.com/mohamed-alghazi) · [@mirroredmohammed](https://github.com/mirroredmohammed) · [@aysaama](https://github.com/aysaama)
 
-![RASD application homepage](docs/images/rasd-homepage.png)
+![RASD quick generation and schema upload](docs/images/rasd-templates.png)
 
-**RASD generates realistic, connected synthetic datasets and localizes foreign datasets for the Saudi context.** It helps developers and researchers prepare useful data for building, testing, and demonstrating their projects through a simple Arabic-first interface.
+## How it works
 
-## Features
+- **Quick generation** lets you pick an employee, commerce or university template. Set the record count, review the tables and generate your data. You can also upload SQL, Prisma, SQLite or a project ZIP.
+- **Saudi localization** adapts supported names, cities and contact details while preserving identifiers and relationships. Economic estimates are labeled separately from sourced values.
+- **Chat** turns your requirements into a plan you can edit and approve.
 
-- **AI Chat:** Describe your requirements, review a dataset plan, and approve generation through a natural conversation.
-- **Quick Generate:** Choose a built-in employees, commerce, or university template, review the plan, and generate validated synthetic data without an AI key or upload. You can also upload a supported database schema or project ZIP.
-- **Saudi Localization:** Upload existing data and adapt supported names, locations, contact details, and economic values to the Saudi context while preserving identifiers and relationships.
+RASD checks table relationships and supported calculations before exporting JSON, CSV, Excel or SQL.
 
-RASD validates records, relationships, and supported financial calculations before export. Relevant Saudi research informs supported transformations, with estimates clearly distinguished from source-backed values.
+## Run locally
 
-## Built With
+Use Node.js 24 and npm.
+
+```bash
+git clone https://github.com/mohamed-alghazi/RASD.git
+cd RASD
+npm ci
+npm run dev
+```
+
+Open the local address printed by Vite. To generate a first dataset without API keys, choose **التوليد السريع**, select **الجامعات**, enter 24 students and review the plan. After generation, download JSON to inspect the student records.
+
+Chat requires a configured AI provider. Tavily is optional for live research. Keep credentials in a private environment file.
+
+## Tests and build
+
+```bash
+npm test
+npm run build
+```
+
+## Built with
 
 TypeScript · React · Vite · Node.js · Fastify · OpenRouter · Tavily
 
-[Setup and development](docs/DEVELOPMENT.md)
-
-Run locally using the documented setup. Templates, schema uploads and localization do not require an AI chat key; live evidence research is optional and clearly identified.
-
-## Local template selection
-
-![RASD quick generation template picker](docs/images/rasd-templates.png)
-
-Verified locally: production build, 93 automated tests and a real browser workflow generating and downloading 24 synthetic student records. This is not a live AI or research-provider evaluation.
+[Development guide](docs/DEVELOPMENT.md) · [API reference](docs/API.md)
