@@ -1,3 +1,4 @@
+import { useText, LanguageProvider, LanguageSwitch } from './language';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -18,6 +19,7 @@ import {
   Check,
   ChevronLeft,
   History,
+  Bell,
 } from 'lucide-react';
 import { periodUnit } from '../shared/semantics';
 import { quickDefaults, missingValues, withFieldValues, tableLabel } from './workflows';
@@ -35,45 +37,59 @@ import {
 } from './components';
 import './style.css';
 import './theme.css';
-import '@fontsource/ibm-plex-sans-arabic/400.css';
-import '@fontsource/ibm-plex-sans-arabic/500.css';
-import '@fontsource/ibm-plex-sans-arabic/600.css';
-import '@fontsource/ibm-plex-sans-arabic/700.css';
+import '@fontsource/tajawal/400.css';
+import '@fontsource/tajawal/500.css';
+import '@fontsource/tajawal/800.css';
+import '@fontsource/tajawal/700.css';
 type Service = 'home' | 'chat' | 'quick' | 'localize' | 'downloads';
-const services = [
-  {
-    key: 'chat' as Service,
-    n: '01',
-    icon: MessageSquare,
-    title: 'التوليد بالمحادثة',
-    en: 'AI CONVERSATION',
-    description: 'صف فكرتك. ودع رصد يحوّلها إلى جداول مترابطة، وبيانات تفهم سياق مشروعك.',
-    tag: 'من الفكرة إلى البيانات',
-  },
-  {
-    key: 'quick' as Service,
-    n: '02',
-    icon: Zap,
-    title: 'التوليد السريع',
-    en: 'SCHEMA TO DATA',
-    description: 'اختر قالبًا جاهزًا أو ارفع مخططك لتوليد بيانات مترابطة.',
-    tag: 'متوافق مع مخططك',
-  },
-  {
-    key: 'localize' as Service,
-    n: '03',
-    icon: Globe2,
-    title: 'التوطين السعودي',
-    en: 'MADE FOR SAUDI',
-    description: 'امنح بياناتك سياقاً سعودياً. أسماء، مدن، وقيم اقتصادية مع حفظ العلاقات.',
-    tag: 'سياق محلي، دقة أعلى',
-  },
-];
+function useServices() {
+  const tr = useText();
+  return [
+    {
+      key: 'chat' as Service,
+      n: '01',
+      icon: MessageSquare,
+      title: tr('التوليد بالمحادثة', 'AI chat'),
+      en: 'AI CONVERSATION',
+      description: tr(
+        'صف فكرتك. ودع رصد يحوّلها إلى جداول مترابطة، وبيانات تفهم سياق مشروعك.',
+        'Describe your project and RASD will suggest a set of connected tables.',
+      ),
+      tag: tr('من الفكرة إلى البيانات', 'Plan with AI'),
+    },
+    {
+      key: 'quick' as Service,
+      n: '02',
+      icon: Zap,
+      title: tr('التوليد السريع', 'Quick generation'),
+      en: 'SCHEMA TO DATA',
+      description: tr(
+        'اختر قالبًا جاهزًا أو ارفع مخططك لتوليد بيانات مترابطة.',
+        'Start with a template or upload a database schema.',
+      ),
+      tag: tr('متوافق مع مخططك', 'Use your schema'),
+    },
+    {
+      key: 'localize' as Service,
+      n: '03',
+      icon: Globe2,
+      title: tr('التوطين السعودي', 'Saudi localization'),
+      en: 'MADE FOR SAUDI',
+      description: tr(
+        'امنح بياناتك سياقاً سعودياً. أسماء، مدن، وقيم اقتصادية مع حفظ العلاقات.',
+        'Adapt names, cities and economic values while keeping table relationships intact.',
+      ),
+      tag: tr('سياق محلي، دقة أعلى', 'Local data'),
+    },
+  ];
+}
 function serviceFromHash(): Service {
   const value = window.location.hash.slice(1);
   return ['chat', 'quick', 'localize', 'downloads'].includes(value) ? (value as Service) : 'home';
 }
 function App() {
+  const tr = useText();
+  const services = useServices();
   const [page, setPage] = useState<Service>(serviceFromHash),
     [menu, setMenu] = useState(false),
     [health, setHealth] = useState<any>(null),
@@ -105,18 +121,15 @@ function App() {
   return (
     <div className="app">
       <header className="site-header">
-        <button className="brand" aria-label="رصد الرئيسية" onClick={() => navigate('home')}>
-          <img className="brand-mark" src="/rasd-mark.svg" alt="" width="52" height="52" />
-          <span className="brand-wordmark">
-            <strong lang="ar">رصد</strong>
-            <span lang="en" dir="ltr">
-              RASD
-            </span>
-          </span>
-        </button>
+        <div className="identity">
+          <button className="word" lang="en" onClick={() => navigate('home')}>
+            RASD
+          </button>
+          <LanguageSwitch />
+        </div>
         <nav id="main-nav" className={menu ? 'open' : ''}>
           <button className={page === 'home' ? 'selected' : ''} onClick={() => navigate('home')}>
-            الرئيسية
+            {tr('الرئيسية', 'Home')}
           </button>
           {services.map((s) => (
             <button
@@ -130,14 +143,18 @@ function App() {
           ))}
         </nav>
         <div className="header-end">
-          <button className="text-button" onClick={() => navigate('downloads')}>
-            <History size={15} />
-            تنزيلاتي
+          <button
+            className="alerts"
+            aria-label={tr('تنزيلاتي', 'Downloads')}
+            title={tr('إشعارات المهام والتنزيلات', 'Job notifications and downloads')}
+            onClick={() => navigate('downloads')}
+          >
+            <Bell size={19} />
           </button>
-          <span className="saudi-dot" /> صُنع للسياق السعودي{' '}
+          <span className="origin">{tr('صنع في السعودية', 'Made in Saudi Arabia')}</span>
           <button
             className="menu-button"
-            aria-label="القائمة"
+            aria-label={tr('القائمة', 'Menu')}
             aria-controls="main-nav"
             aria-expanded={menu}
             onClick={() => setMenu(!menu)}
@@ -151,15 +168,27 @@ function App() {
       </div>
       <main className="workspace" hidden={page === 'home'}>
         <div className="workspace-heading">
-          <h1>{services.find((s) => s.key === page)?.title ?? 'تنزيلاتي'}</h1>
+          <h1>{services.find((s) => s.key === page)?.title ?? tr('تنزيلاتي', 'Downloads')}</h1>
           <p>
             {page === 'chat'
-              ? 'حوار بسيط. خطة واضحة. بيانات مترابطة بعد اعتمادك.'
+              ? tr(
+                  'حوار بسيط. خطة واضحة. بيانات مترابطة بعد اعتمادك.',
+                  'Describe your data and review the plan before generating rows.',
+                )
               : page === 'quick'
-                ? 'اختر قالبًا جاهزًا أو ارفع مخططك، وسنتولى التوليد والتحقق.'
+                ? tr(
+                    'اختر قالبًا جاهزًا أو ارفع مخططك، وسنتولى التوليد والتحقق.',
+                    'Choose a template or upload a schema to generate and validate your data.',
+                  )
                 : page === 'downloads'
-                  ? 'استرجع مهام هذا المتصفح، وافحص النتائج أو نزّلها قبل انتهاء صلاحيتها.'
-                  : 'ارفع بياناتك. نتولى التحليل والبحث والتوطين، مع حفظ العلاقات.'}
+                  ? tr(
+                      'استرجع مهام هذا المتصفح، وافحص النتائج أو نزّلها قبل انتهاء صلاحيتها.',
+                      'Review recent jobs and download results before they expire.',
+                    )
+                  : tr(
+                      'ارفع بياناتك. نتولى التحليل والبحث والتوطين، مع حفظ العلاقات.',
+                      'Upload your data to adapt it for Saudi Arabia while preserving relationships.',
+                    )}
           </p>
         </div>
         {visited.includes('chat') && (
@@ -185,61 +214,75 @@ function App() {
       </main>
       <footer>
         <div className="footer-brand">
-          رصد <span>بيانات تفهم مشروعك.</span>
+          RASD <span>{tr('بيانات تفهم مشروعك.', 'Test data for your project.')}</span>
         </div>
-        <span>بيانات اصطناعية · خصوصية أولاً · سياق سعودي</span>
+        <span>
+          {tr(
+            'بيانات اصطناعية · خصوصية أولاً · سياق سعودي',
+            'Synthetic data · Privacy first · Saudi context',
+          )}
+        </span>
         <small>RASD © {new Date().getFullYear()}</small>
       </footer>
     </div>
   );
 }
 function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
+  const tr = useText();
+  const services = useServices();
   return (
     <main>
       <section className="hero">
         <div className="hero-grid" />
         <div className="hero-copy">
           <div className="hero-badge">
-            <span /> بيانات اصطناعية. واقعية بلا تعقيد.
+            <span /> {tr('بيانات اصطناعية. واقعية بلا تعقيد.', 'Synthetic data for testing')}
           </div>
           <h1>
-            مشروعك يستحق
+            {tr('مشروعك يستحق', 'Test data')}
             <br />
-            بيانات <em>تفهمه.</em>
+            {tr('بيانات', 'that')} <em>{tr('تفهمه.', 'fits.')}</em>
           </h1>
           <p>
-            من فكرتك إلى قاعدة بيانات تنبض بالواقع.
+            {tr('من فكرتك إلى قاعدة بيانات تنبض بالواقع.', 'Start with your schema or a template.')}
             <br />
-            ولّد بيانات مترابطة، دقيقة، ومصممة للسياق السعودي.
+            {tr(
+              'ولّد بيانات مترابطة، دقيقة، ومصممة للسياق السعودي.',
+              'Generate linked records tailored to Saudi Arabia.',
+            )}
           </p>
           <div className="hero-actions">
             <button className="primary large" onClick={() => onNavigate('quick')}>
-              ابدأ التوليد <ArrowUpLeft size={19} />
+              {tr('ابدأ التوليد', 'Generate data')} <ArrowUpLeft size={19} />
             </button>
             <button className="secondary large" onClick={() => onNavigate('chat')}>
-              <MessageSquare size={19} /> ابدأ بالمحادثة
+              <MessageSquare size={19} /> {tr('ابدأ بالمحادثة', 'Start a chat')}
             </button>
           </div>
           <button className="text-button" onClick={() => onNavigate('localize')}>
-            لديّ بيانات أجنبية وأريد توطينها <ArrowUpLeft size={16} />
+            {tr('لديّ بيانات أجنبية وأريد توطينها', 'Localize existing data')}{' '}
+            <ArrowUpLeft size={16} />
           </button>
           <div className="hero-notes">
             <span>
-              <Check size={15} /> علاقات صحيحة
+              <Check size={15} /> {tr('علاقات صحيحة', 'Valid relationships')}
             </span>
             <span>
-              <Check size={15} /> توليد قابل للتكرار
+              <Check size={15} /> {tr('توليد قابل للتكرار', 'Repeatable results')}
             </span>
             <span>
-              <Check size={15} /> بياناتك في أمان
+              <Check size={15} /> {tr('بياناتك في أمان', 'Private sessions')}
             </span>
           </div>
         </div>
-        <div className="hero-art" aria-label="رسم توضيحي لجداول مترابطة">
+        <div
+          className="hero-art"
+          aria-label={tr('رسم توضيحي لجداول مترابطة', 'Example of linked tables')}
+        >
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />
           <div className="floating-tag">
-            <span /> العلاقات متسقة
+            <span /> {tr('العلاقات متسقة', 'Relationships verified')}
           </div>
           <div className="diagram-line line-one" />
           <div className="diagram-line line-two" />
@@ -256,7 +299,7 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
             </p>
             <p>
               <code>name</code>
-              <b>شركة آفاق</b>
+              <b>{tr('شركة آفاق', 'Afaq Co.')}</b>
             </p>
           </div>
           <div className="mini-table table-employees">
@@ -272,7 +315,7 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
             </p>
             <p>
               <code>name</code>
-              <b>نورة القحطاني</b>
+              <b>{tr('نورة القحطاني', 'Noura Alqahtani')}</b>
             </p>
             <p>
               <i>FK</i>
@@ -281,7 +324,7 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
             </p>
             <p>
               <code>city</code>
-              <b>الرياض</b>
+              <b>{tr('الرياض', 'Riyadh')}</b>
             </p>
           </div>
           <div className="mini-table table-departments">
@@ -297,14 +340,16 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
             </p>
             <p>
               <code>name</code>
-              <b>الهندسة</b>
+              <b>{tr('الهندسة', 'Engineering')}</b>
             </p>
           </div>
           <div className="verified-note">
             <ShieldCheck size={22} />
             <div>
-              <strong>الدقة تبدأ من العلاقات.</strong>
-              <small>رسم توضيحي · يتأكد رصد من كل مرجع</small>
+              <strong>{tr('الدقة تبدأ من العلاقات.', 'Every record connects.')}</strong>
+              <small>
+                {tr('رسم توضيحي · يتأكد رصد من كل مرجع', 'Example · RASD checks each reference')}
+              </small>
             </div>
           </div>
           <div className="art-caption">BUILT ON CONTEXT. CONNECTED BY DESIGN.</div>
@@ -313,10 +358,15 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
       <section className="service-section">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">ثلاث طرق. نتيجة واحدة.</span>
-            <h2>ابدأ من حيث وصل مشروعك.</h2>
+            <span className="eyebrow">{tr('ثلاث طرق. نتيجة واحدة.', 'Three ways to start')}</span>
+            <h2>{tr('ابدأ من حيث وصل مشروعك.', 'Choose a workflow')}</h2>
           </div>
-          <p>اختر المسار المناسب، ودع التفاصيل لرصد.</p>
+          <p>
+            {tr(
+              'اختر المسار المناسب، ودع التفاصيل لرصد.',
+              'Start with an idea, a schema or existing data.',
+            )}
+          </p>
         </div>
         <div className="service-cards">
           {services.map((s) => (
@@ -346,22 +396,24 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
         <div>
           <Layers size={22} />
           <span>
-            <strong>البنية قبل السجلات</strong>
-            <small>نفهم الجداول والعلاقات أولاً</small>
+            <strong>{tr('البنية قبل السجلات', 'Schema first')}</strong>
+            <small>{tr('نفهم الجداول والعلاقات أولاً', 'Map tables and relationships')}</small>
           </span>
         </div>
         <div>
           <ShieldCheck size={22} />
           <span>
-            <strong>نتحقق من الناتج الفعلي</strong>
-            <small>مفاتيح، حدود، وقواعد منطقية</small>
+            <strong>{tr('نتحقق من الناتج الفعلي', 'Output validation')}</strong>
+            <small>{tr('مفاتيح، حدود، وقواعد منطقية', 'Check keys, limits and rules')}</small>
           </span>
         </div>
         <div>
           <Globe2 size={22} />
           <span>
-            <strong>السياق السعودي حاضر</strong>
-            <small>افتراضات واضحة، ومصادر عند توفرها</small>
+            <strong>{tr('السياق السعودي حاضر', 'Saudi context')}</strong>
+            <small>
+              {tr('افتراضات واضحة، ومصادر عند توفرها', 'See assumptions and available sources')}
+            </small>
           </span>
         </div>
       </section>
@@ -369,17 +421,26 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
   );
 }
 function ValueQuestion({ plan, onResolve }: { plan: Plan; onResolve: (p: Plan) => void }) {
+  const tr = useText();
+
   const missing = missingValues(plan)[0];
   const [value, setValue] = useState(''),
     [error, setError] = useState('');
   if (!missing) return null;
   return (
     <section className="glass clarification">
-      <h2>توضيح واحد لنكمل</h2>
+      <h2>{tr('توضيح واحد لنكمل', 'One more detail')}</h2>
       <p>
-        ما القيم المناسبة للحقل <bdi>{missing.field.name}</bdi> في {tableLabel(missing.table)}؟
+        {tr('ما القيم المناسبة للحقل', 'Which values can appear in')}{' '}
+        <bdi>{missing.field.name}</bdi> {tr('في', 'in')}{' '}
+        {tr(tableLabel(missing.table), missing.table.replaceAll('_', ' '))}{tr('؟','?')}
       </p>
-      <p className="muted">لم نتمكن من معرفة معناه بأمان. اكتب أمثلة مفصولة بفاصلة.</p>
+      <p className="muted">
+        {tr(
+          'لم نتمكن من معرفة معناه بأمان. اكتب أمثلة مفصولة بفاصلة.',
+          'Enter examples separated by commas.',
+        )}
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -391,21 +452,23 @@ function ValueQuestion({ plan, onResolve }: { plan: Plan; onResolve: (p: Plan) =
         }}
       >
         <label>
-          القيم الممكنة
+          {tr('القيم الممكنة', 'Possible values')}
           <input
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="مثال: نشط، قيد المراجعة"
+            placeholder={tr('مثال: نشط، قيد المراجعة', 'Example: active, pending')}
             required
           />
         </label>
         {error && <ErrorBox message={error} />}
-        <button className="primary">متابعة التوليد</button>
+        <button className="primary">{tr('متابعة التوليد', 'Continue')}</button>
       </form>
     </section>
   );
 }
 function Quick() {
+  const tr = useText();
+
   const [plan, setPlan] = useState<Plan | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -418,25 +481,25 @@ function Quick() {
     [fromTemplate, setFromTemplate] = useState(false);
   const templates = {
     employees: {
-      title: 'الموظفون',
-      detail: 'شركات وأقسام وموظفون ومشاريع',
-      countLabel: 'عدد الموظفين',
+      title: tr('الموظفون', 'Employees'),
+      detail: tr('شركات وأقسام وموظفون ومشاريع', 'Companies, departments, employees and projects'),
+      countLabel: tr('عدد الموظفين', 'Employee count'),
     },
     commerce: {
-      title: 'التجارة',
-      detail: 'منتجات وعملاء وطلبات ومدفوعات',
-      countLabel: 'عدد العملاء والطلبات (لكل جدول)',
+      title: tr('التجارة', 'Commerce'),
+      detail: tr('منتجات وعملاء وطلبات ومدفوعات', 'Products, customers, orders and payments'),
+      countLabel: tr('عدد العملاء والطلبات (لكل جدول)', 'Customers and orders per table'),
     },
     university: {
-      title: 'الجامعات',
-      detail: 'جامعات وكليات وأقسام وطلاب',
-      countLabel: 'عدد الطلاب',
+      title: tr('الجامعات', 'Universities'),
+      detail: tr('جامعات وكليات وأقسام وطلاب', 'Universities, faculties, departments and students'),
+      countLabel: tr('عدد الطلاب', 'Student count'),
     },
   };
   async function loadTemplate() {
     if (busy) return;
     if (!Number.isInteger(templateCount) || templateCount < 1 || templateCount > 1000) {
-      setError('اختر عددًا صحيحًا من 1 إلى 1000.');
+      setError(tr('اختر عددًا صحيحًا من 1 إلى 1000.', 'Enter a whole number from 1 to 1000.'));
       return;
     }
     setBusy(true);
@@ -447,7 +510,7 @@ function Quick() {
         count: templateCount,
       });
       setPlan(draft);
-      setName('قالب ' + templates[template].title);
+      setName(tr('قالب ', 'Template ') + templates[template].title);
       setFromTemplate(true);
       setCount(templateCount);
     } catch (e) {
@@ -476,7 +539,12 @@ function Quick() {
       files.length !== 1 ||
       files[0].size > (/\.zip$/i.test(files[0].name) ? 20 : 4) * 1024 * 1024
     ) {
-      setError('اختر ملف مخطط واحداً حتى 4 MiB أو ملف ZIP حتى 20 MiB.');
+      setError(
+        tr(
+          'اختر ملف مخطط واحداً حتى 4 MiB أو ملف ZIP حتى 20 MiB.',
+          'Choose one schema up to 4 MiB or one ZIP up to 20 MiB.',
+        ),
+      );
       return;
     }
     setBusy(true);
@@ -519,12 +587,18 @@ function Quick() {
           <section className="glass template-picker">
             <div className="template-heading">
               <div>
-                <h2>ابدأ بقالب جاهز</h2>
-                <p>توليد محلي بدون ملف أو مفتاح ذكاء اصطناعي.</p>
+                <h2>{tr('ابدأ بقالب جاهز', 'Start with a template')}</h2>
+                <p>
+                  {tr('توليد محلي بدون ملف أو مفتاح ذكاء اصطناعي.', 'No file or API key required.')}
+                </p>
               </div>
               <Database size={25} aria-hidden="true" />
             </div>
-            <div className="template-options" role="group" aria-label="قوالب البيانات">
+            <div
+              className="template-options"
+              role="group"
+              aria-label={tr('قوالب البيانات', 'Data templates')}
+            >
               {(Object.keys(templates) as (keyof typeof templates)[]).map((key) => (
                 <button
                   key={key}
@@ -553,7 +627,12 @@ function Quick() {
                 />
               </label>
               <button className="primary" disabled={busy} onClick={loadTemplate}>
-                {busy ? <Busy>جارٍ التحضير</Busy> : 'عرض خطة القالب'} <ArrowLeft size={16} />
+                {busy ? (
+                  <Busy>{tr('جارٍ التحضير', 'Preparing')}</Busy>
+                ) : (
+                  tr('عرض خطة القالب', 'Preview plan')
+                )}{' '}
+                <ArrowLeft size={16} />
               </button>
             </div>
           </section>
@@ -562,13 +641,20 @@ function Quick() {
               accept=".sql,.prisma,.sqlite,.db,.zip"
               onFiles={upload}
               busy={busy}
-              label="ارفع مخططك أو ملف المشروع"
+              label={tr('ارفع مخططك أو ملف المشروع', 'Upload a schema or project')}
             />
-            <p className="upload-limits">SQL وPrisma وSQLite حتى 4 MiB · ZIP حتى 20 MiB</p>
-            <Disclosure title="الصيغ والحدود">
+            <p className="upload-limits">
+              {tr(
+                'SQL وPrisma وSQLite حتى 4 MiB · ZIP حتى 20 MiB',
+                'SQL, Prisma or SQLite up to 4 MiB · ZIP up to 20 MiB',
+              )}
+            </p>
+            <Disclosure title={tr('الصيغ والحدود', 'Formats and limits')}>
               <p>
-                ندعم مجموعة من أوامر إنشاء الجداول والمفاتيح والعلاقات؛ الصيغ غير المدعومة تظهر
-                برسالة واضحة. حتى 50 جدولاً و20000 سجل و250000 خلية إجمالاً.
+                {tr(
+                  'ندعم مجموعة من أوامر إنشاء الجداول والمفاتيح والعلاقات؛ الصيغ غير المدعومة تظهر برسالة واضحة. حتى 50 جدولاً و20000 سجل و250000 خلية إجمالاً.',
+                  'Supports common table, key and relationship definitions. Limits are 50 tables, 20,000 records and 250,000 cells.',
+                )}
               </p>
             </Disclosure>
           </section>
@@ -579,7 +665,9 @@ function Quick() {
             <Braces size={17} />
             <bdi>{name}</bdi>
             <button className="text-button" disabled={working} onClick={reset}>
-              {fromTemplate ? 'اختيار قالب آخر' : 'رفع ملف آخر'}
+              {fromTemplate
+                ? tr('اختيار قالب آخر', 'Change template')
+                : tr('رفع ملف آخر', 'Upload another file')}
             </button>
           </div>
           {!job && missing && (
@@ -602,18 +690,28 @@ function Quick() {
           )}
           {!job && !missing && !fromTemplate && (
             <section className="glass">
-              <p>مخططك جاهز: {plan.tables.length} جداول. سننشئ البيانات ونتحقق منها تلقائياً.</p>
+              <p>
+                {tr('مخططك جاهز:', 'Schema ready:')} {plan.tables.length}{' '}
+                {tr(
+                  'جداول. سننشئ البيانات ونتحقق منها تلقائياً.',
+                  'tables. Records will be generated and checked automatically.',
+                )}
+              </p>
               <button className="primary" disabled={working} onClick={() => generate(plan)}>
-                {busy ? <Busy>جارٍ البدء</Busy> : 'إعادة التوليد'}
+                {busy ? (
+                  <Busy>{tr('جارٍ البدء', 'Starting')}</Busy>
+                ) : (
+                  tr('إعادة التوليد', 'Regenerate')
+                )}
               </button>
             </section>
           )}
           {job && <JobResult key={job} jobId={job} onClear={clear} onStatus={setStatus} />}
           {!missing && (!fromTemplate || !!job) && (
-            <Disclosure title="إعدادات متقدمة">
+            <Disclosure title={tr('إعدادات متقدمة', 'Advanced settings')}>
               <fieldset disabled={working}>
                 <label>
-                  العدد الافتراضي للسجلات
+                  {tr('العدد الافتراضي للسجلات', 'Default row count')}
                   <input
                     type="number"
                     min="1"
@@ -632,12 +730,14 @@ function Quick() {
                   />
                 </label>
                 <p className="muted">
-                  نحافظ على أعداد مناسبة للجداول المرتبطة والشروط الفريدة. يمكنك تعديل كل جدول عند
-                  الحاجة.
+                  {tr(
+                    'نحافظ على أعداد مناسبة للجداول المرتبطة والشروط الفريدة. يمكنك تعديل كل جدول عند الحاجة.',
+                    'Counts respect relationships and unique fields. Adjust each table as needed.',
+                  )}
                 </p>
                 <PlanEditor plan={plan} onChange={setPlan} />
                 <button className="primary" disabled={working} onClick={() => generate(plan)}>
-                  تطبيق التعديلات وإعادة التوليد
+                  {tr('تطبيق التعديلات وإعادة التوليد', 'Apply and regenerate')}
                 </button>
               </fieldset>
             </Disclosure>
@@ -648,6 +748,8 @@ function Quick() {
   );
 }
 function Localization() {
+  const tr = useText();
+
   const [payload, setPayload] = useState<any>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -682,7 +784,12 @@ function Localization() {
   async function upload(files: File[]) {
     if (!files.length) return;
     if (files.length > 10 || files.reduce((n, f) => n + f.size, 0) > 10 * 1024 * 1024) {
-      setError('يمكن رفع 10 ملفات كحد أقصى وبحجم إجمالي حتى 10 MiB.');
+      setError(
+        tr(
+          'يمكن رفع 10 ملفات كحد أقصى وبحجم إجمالي حتى 10 MiB.',
+          'Upload up to 10 files totaling 10 MiB.',
+        ),
+      );
       return;
     }
     setBusy(true);
@@ -717,7 +824,7 @@ function Localization() {
             void start(payload, 'preserve');
           }}
         >
-          الحفاظ على المبالغ والمتابعة
+          {tr('الحفاظ على المبالغ والمتابعة', 'Keep amounts and continue')}
         </button>
       );
     if (j.errorCode === 'SALARY_PERIOD')
@@ -741,7 +848,9 @@ function Localization() {
                   void start(p);
                 }}
               >
-                {period === 'month' ? 'الرواتب شهرية' : 'الرواتب سنوية'}
+                {period === 'month'
+                  ? tr('الرواتب شهرية', 'Monthly salaries')
+                  : tr('الرواتب سنوية', 'Annual salaries')}
               </button>
             ))}
           <button
@@ -752,7 +861,7 @@ function Localization() {
               void start(payload, 'preserve');
             }}
           >
-            الحفاظ على المبالغ والمتابعة
+            {tr('الحفاظ على المبالغ والمتابعة', 'Keep amounts and continue')}
           </button>
         </div>
       );
@@ -768,25 +877,42 @@ function Localization() {
             multiple
             onFiles={upload}
             busy={busy}
-            label="ارفع بياناتك الأجنبية"
+            label={tr('ارفع بياناتك الأجنبية', 'Upload your data')}
           />
-          <p className="upload-limits">CSV وExcel وJSON وZIP · حتى 10 ملفات و10 MiB إجمالاً</p>
+          <p className="upload-limits">
+            {tr(
+              'CSV وExcel وJSON وZIP · حتى 10 ملفات و10 MiB إجمالاً',
+              'CSV, Excel, JSON or ZIP · 10 files and 10 MiB total',
+            )}
+          </p>
           <p className="muted">
-            نحلل البيانات ونبحث عن المعلومات المناسبة ونراجع النتائج تلقائياً. تبقى ملفاتك الأصلية
-            كما هي.
+            {tr(
+              'نحلل البيانات ونبحث عن المعلومات المناسبة ونراجع النتائج تلقائياً. تبقى ملفاتك الأصلية كما هي.',
+              'RASD analyzes and checks a copy. Original files stay unchanged.',
+            )}
           </p>
           {payload && (
             <button className="primary" disabled={working} onClick={() => start(payload)}>
-              إعادة المحاولة
+              {tr('إعادة المحاولة', 'Retry')}
             </button>
           )}
         </section>
       )}
       {job && status === 'complete' && appliedMode === 'preserve' && (
-        <p className="notice">تم الحفاظ على المبالغ والعملات الأصلية.</p>
+        <p className="notice">
+          {tr(
+            'تم الحفاظ على المبالغ والعملات الأصلية.',
+            'Original amounts and currencies retained.',
+          )}
+        </p>
       )}
       {job && status === 'complete' && appliedRate && (
-        <p className="notice">المبالغ محوّلة بالسعر الذي اخترته، وليست أسعاراً مرصودة للسوق.</p>
+        <p className="notice">
+          {tr(
+            'المبالغ محوّلة بالسعر الذي اخترته، وليست أسعاراً مرصودة للسوق.',
+            'Amounts use your exchange rate and may differ from market prices.',
+          )}
+        </p>
       )}
       {job && (
         <JobResult
@@ -803,33 +929,39 @@ function Localization() {
           recovery={recovery}
         />
       )}
-      <Disclosure title="إعدادات متقدمة">
+      <Disclosure title={tr('إعدادات متقدمة', 'Advanced settings')}>
         <fieldset disabled={working}>
           <label>
-            التعامل مع المبالغ
+            {tr('التعامل مع المبالغ', 'Amount settings')}
             <select value={economic} onChange={(e) => setEconomic(e.target.value)}>
-              <option value="estimate">توطين تلقائي مع تمييز التقديرات</option>
-              <option value="preserve">الحفاظ على المبالغ والعملات الأصلية</option>
+              <option value="estimate">
+                {tr('توطين تلقائي مع تمييز التقديرات', 'Localize and flag estimates')}
+              </option>
+              <option value="preserve">
+                {tr('الحفاظ على المبالغ والعملات الأصلية', 'Keep original amounts and currencies')}
+              </option>
             </select>
           </label>
           <label>
-            تحويل العملة فقط (اختياري)
+            {tr('تحويل العملة فقط (اختياري)', 'Convert currency only (optional)')}
             <input
               type="number"
               min="0.0001"
               step="any"
               value={rate}
               onChange={(e) => setRate(e.target.value)}
-              placeholder="سعر التحويل"
+              placeholder={tr('سعر التحويل', 'Exchange rate')}
             />
           </label>
           <p className="muted">
-            التحويل ليس تسعيراً للسوق السعودي. لا نضيف ضريبة تلقائياً. عند غموض الحسابات يمكنك الحفاظ
-            على المبالغ.
+            {tr(
+              'التحويل ليس تسعيراً للسوق السعودي. لا نضيف ضريبة تلقائياً. عند غموض الحسابات يمكنك الحفاظ على المبالغ.',
+              'Conversion does not reflect Saudi market prices. Tax is not added automatically. Keep amounts if calculations are unclear.',
+            )}
           </p>
           {job && (
             <button className="secondary" disabled={working} onClick={() => start(payload)}>
-              إعادة المعالجة بهذه الخيارات
+              {tr('إعادة المعالجة بهذه الخيارات', 'Run again with these settings')}
             </button>
           )}
         </fieldset>
@@ -838,6 +970,8 @@ function Localization() {
   );
 }
 function Chat({ configured }: { configured?: boolean }) {
+  const tr = useText();
+
   const [domain, setDomain] = useState('employees'),
     [session, setSession] = useState<any>(null),
     [message, setMessage] = useState(''),
@@ -850,9 +984,9 @@ function Chat({ configured }: { configured?: boolean }) {
   const epoch = useRef(0),
     end = useRef<HTMLDivElement>(null);
   const labels: Record<string, string> = {
-    employees: 'الموظفون والشركات',
-    commerce: 'التجارة الإلكترونية',
-    university: 'الطلاب والجامعات',
+    employees: tr('الموظفون والشركات', 'Employees and companies'),
+    commerce: tr('التجارة الإلكترونية', 'E-commerce'),
+    university: tr('الطلاب والجامعات', 'Students and universities'),
   };
   async function newSession(d: string) {
     const ticket = ++epoch.current;
@@ -964,7 +1098,7 @@ function Chat({ configured }: { configured?: boolean }) {
         </div>
         <div>
           <button className="text-button" onClick={() => newSession(domain)}>
-            <Plus size={17} /> محادثة جديدة
+            <Plus size={17} /> {tr('محادثة جديدة', 'New chat')}
           </button>
           <button
             className="text-button"
@@ -986,13 +1120,13 @@ function Chat({ configured }: { configured?: boolean }) {
               }
             }}
           >
-            <History size={17} /> السابقة
+            <History size={17} /> {tr('السابقة', 'History')}
           </button>
         </div>
       </div>
       {historyOpen && (
         <div className="glass history">
-          {history.length === 0 && <p>لا توجد محادثات سابقة.</p>}
+          {history.length === 0 && <p>{tr('لا توجد محادثات سابقة.', 'No previous chats.')}</p>}
           {history.map((s) => (
             <button className="secondary" key={s.id} onClick={() => resume(s.id)}>
               {labels[s.domain]} · {s.id.slice(0, 8)}
@@ -1002,7 +1136,10 @@ function Chat({ configured }: { configured?: boolean }) {
       )}
       {configured === false && (
         <div className="notice">
-          المحادثة غير متاحة حالياً. يمكنك استخدام التوليد السريع أو التوطين، ثم المحاولة لاحقاً.
+          {tr(
+            'المحادثة غير متاحة حالياً. يمكنك استخدام التوليد السريع أو التوطين، ثم المحاولة لاحقاً.',
+            'Chat is unavailable. Try quick generation or localization instead.',
+          )}
         </div>
       )}
       {error && (
@@ -1010,7 +1147,7 @@ function Chat({ configured }: { configured?: boolean }) {
           <ErrorBox message={error} />
           {!session && (
             <button className="secondary" disabled={busy} onClick={() => newSession(domain)}>
-              إعادة المحاولة
+              {tr('إعادة المحاولة', 'Retry')}
             </button>
           )}
         </>
@@ -1024,14 +1161,16 @@ function Chat({ configured }: { configured?: boolean }) {
                 <Sparkles size={20} />
               </span>
               <div>
-                <strong>مساعد رصد</strong>
-                <small>{labels[domain]} · محادثة مستقلة</small>
+                <strong>{tr('مساعد رصد', 'RASD assistant')}</strong>
+                <small>
+                  {labels[domain]} {tr('· محادثة مستقلة', '· Separate chat')}
+                </small>
               </div>
             </div>
             <div className="messages" aria-live="polite">
               {session?.messages.map((m: any, i: number) => (
                 <div key={i} className={'message ' + m.role}>
-                  {m.role === 'assistant' && <span className="avatar">ر</span>}
+                  {m.role === 'assistant' && <span className="avatar">{tr('ر', 'R')}</span>}
                   <ConversationText
                     key={session.id + '-' + i}
                     content={m.content}
@@ -1039,8 +1178,8 @@ function Chat({ configured }: { configured?: boolean }) {
                   />
                 </div>
               ))}
-              {!session && busy && <Busy>جارٍ إنشاء المحادثة</Busy>}
-              {busy && session && <Busy>جارٍ إعداد الرد</Busy>}
+              {!session && busy && <Busy>{tr('جارٍ إنشاء المحادثة', 'Starting chat')}</Busy>}
+              {busy && session && <Busy>{tr('جارٍ إعداد الرد', 'Preparing reply')}</Busy>}
               <div ref={end} />
             </div>
             <form
@@ -1050,11 +1189,14 @@ function Chat({ configured }: { configured?: boolean }) {
               }}
             >
               <textarea
-                aria-label="رسالتك لرصد"
+                aria-label={tr('رسالتك لرصد', 'Message RASD')}
                 value={message}
                 disabled={busy || !session}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="مثلاً: شركة مقاولات، 100 موظف، وخمسة أقسام..."
+                placeholder={tr(
+                  'مثلاً: شركة مقاولات، 100 موظف، وخمسة أقسام...',
+                  'Example: A construction company with 100 employees and five departments…',
+                )}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
@@ -1064,21 +1206,24 @@ function Chat({ configured }: { configured?: boolean }) {
               />
               <button
                 className="send-button"
-                aria-label="إرسال"
+                aria-label={tr('إرسال', 'Send')}
                 disabled={busy || !message.trim() || !session}
               >
                 <ArrowUp size={21} />
               </button>
             </form>
             <small className="chat-footnote">
-              راجع الخطة قبل اعتمادها. التوليد يبدأ بموافقتك فقط.
+              {tr(
+                'راجع الخطة قبل اعتمادها. التوليد يبدأ بموافقتك فقط.',
+                'Review and approve the plan before generation.',
+              )}
             </small>
           </section>
           {plan && <PlanView plan={plan} onChange={setPlan} onGenerate={approve} busy={busy} />}
         </div>
       )}
       {job && (
-        <Disclosure title="عرض المحادثة">
+        <Disclosure title={tr('عرض المحادثة', 'View conversation')}>
           <div className="messages">
             {session?.messages.map((m: any, i: number) => (
               <div className={'message ' + m.role} key={i}>
@@ -1092,6 +1237,8 @@ function Chat({ configured }: { configured?: boolean }) {
   );
 }
 function ConversationText({ content, collapsible }: { content: string; collapsible: boolean }) {
+  const tr = useText();
+
   const [expanded, setExpanded] = useState(false);
   const long = collapsible && content.length > 280;
   return (
@@ -1103,10 +1250,14 @@ function ConversationText({ content, collapsible }: { content: string; collapsib
           aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
         >
-          {expanded ? 'عرض أقل' : 'عرض المزيد'}
+          {expanded ? tr('عرض أقل', 'Show less') : tr('عرض المزيد', 'Show more')}
         </button>
       )}
     </div>
   );
 }
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <LanguageProvider>
+    <App />
+  </LanguageProvider>,
+);

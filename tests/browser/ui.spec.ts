@@ -8,6 +8,9 @@ const workspace = (page: Page, name: string) => page.locator(`[data-workspace=${
 let apiRequests = 0,
   rateWindowStarted = 0;
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('rasd-language')) localStorage.setItem('rasd-language', 'ar');
+  });
   const elapsed = Date.now() - rateWindowStarted;
   if (rateWindowStarted && elapsed >= 61000) {
     apiRequests = 0;

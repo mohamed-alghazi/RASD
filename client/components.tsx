@@ -1,3 +1,4 @@
+import { useText } from './language';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowDownToLine,
@@ -15,14 +16,21 @@ import type { Plan } from '../shared/schema';
 import { tableLabel, fieldLabel } from './workflows';
 import { api, download, post } from './api';
 export function ErrorBox({ message }: { message: string }) {
+  const tr = useText();
+
   const technical = /API_KEY|AI_MODEL|semantic|planJson/.test(message);
   return (
     <div className="error" role="alert">
       <p>
-        {technical ? 'تعذرت العملية حالياً. يمكنك إعادة المحاولة أو الاطلاع على التفاصيل.' : message}
+        {technical
+          ? tr(
+              'تعذرت العملية حالياً. يمكنك إعادة المحاولة أو الاطلاع على التفاصيل.',
+              'Something went wrong. Try again or check the details.',
+            )
+          : message}
       </p>
       {technical && (
-        <Disclosure title="تفاصيل المشكلة">
+        <Disclosure title={tr('تفاصيل المشكلة', 'Error details')}>
           <p>{message}</p>
         </Disclosure>
       )}
@@ -42,7 +50,7 @@ export function Upload({
   onFiles,
   busy = false,
   multiple = false,
-  label = 'اسحب ملفاتك إلى هنا',
+  label,
 }: {
   accept: string;
   onFiles: (files: File[]) => void;
@@ -50,6 +58,9 @@ export function Upload({
   multiple?: boolean;
   label?: string;
 }) {
+  const tr = useText();
+
+  label ??= tr('اسحب ملفاتك إلى هنا', 'Drop files here');
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false),
     [uploadError, setUploadError] = useState('');
@@ -57,12 +68,17 @@ export function Upload({
     if (busy) return;
     setUploadError('');
     if (!multiple && files.length > 1) {
-      setUploadError('اختر ملفاً واحداً فقط.');
+      setUploadError(tr('اختر ملفاً واحداً فقط.', 'Choose just one file.'));
       return;
     }
     const extensions = accept.toLowerCase().split(',');
     if (files.some((f) => !extensions.some((ext) => f.name.toLowerCase().endsWith(ext)))) {
-      setUploadError('صيغة الملف غير مدعومة. اختر إحدى الصيغ الموضحة.');
+      setUploadError(
+        tr(
+          'صيغة الملف غير مدعومة. اختر إحدى الصيغ الموضحة.',
+          'Unsupported file type. Choose a listed format.',
+        ),
+      );
       return;
     }
     onFiles(files);
@@ -84,10 +100,10 @@ export function Upload({
       <div className="upload-symbol">
         <FileUp size={28} />
       </div>
-      <h3>{busy ? <Busy>جارٍ فحص الملفات</Busy> : label}</h3>
-      <p>أو اخترها من جهازك · تعالج الملفات بأمان</p>
+      <h3>{busy ? <Busy>{tr('جارٍ فحص الملفات', 'Checking files')}</Busy> : label}</h3>
+      <p>{tr('أو اخترها من جهازك · تعالج الملفات بأمان', 'or browse your device')}</p>
       <button className="secondary" disabled={busy} onClick={() => input.current?.click()}>
-        اختيار الملفات
+        {tr('اختيار الملفات', 'Choose files')}
       </button>
       <input
         ref={input}
@@ -117,6 +133,8 @@ export function Disclosure({ title, children }: { title: string; children: React
   );
 }
 export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan) => void }) {
+  const tr = useText();
+
   const [raw, setRaw] = useState(''),
     [editing, setEditing] = useState(false),
     [error, setError] = useState('');
@@ -128,9 +146,9 @@ export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan)
           <div className="schema-card" key={t.name}>
             <code>{t.name}</code>
             <label>
-              عدد السجلات
+              {tr('عدد السجلات', 'Row count')}
               <input
-                aria-label={'عدد ' + t.name}
+                aria-label={tr('عدد ', 'Count ') + t.name}
                 type="number"
                 min="0"
                 max="10000"
@@ -146,10 +164,11 @@ export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan)
               />
             </label>
             <small>
-              {t.fields.length} حقل · {t.foreignKeys.length} علاقات
+              {t.fields.length} {tr('حقل ·', 'fields ·')} {t.foreignKeys.length}{' '}
+              {tr('علاقات', 'relationships')}
             </small>
             <details>
-              <summary>الحقول والمفاتيح</summary>
+              <summary>{tr('الحقول والمفاتيح', 'Fields and keys')}</summary>
               <div className="field-list" dir="ltr">
                 {t.fields.map((f) => (
                   <div key={f.name}>
@@ -173,7 +192,9 @@ export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan)
           </div>
         ))}
       </div>
-      <Disclosure title={`الافتراضات والقواعد (${plan.assumptions.length + plan.rules.length})`}>
+      <Disclosure
+        title={`${tr('الافتراضات والقواعد (', 'Assumptions and rules (')}${plan.assumptions.length + plan.rules.length})`}
+      >
         <ul>
           {plan.assumptions.map((a, i) => (
             <li key={i}>{a}</li>
@@ -181,9 +202,12 @@ export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan)
         </ul>
         <pre dir="ltr">{JSON.stringify(plan.rules, null, 2)}</pre>
       </Disclosure>
-      <Disclosure title="تعديل تقني للخطة (JSON)">
+      <Disclosure title={tr('تعديل تقني للخطة (JSON)', 'Edit plan as JSON')}>
         <p>
-          يمكن تحديد values أو semantic للحقول وتعديل القواعد. يتحقق الخادم من الخطة قبل التنفيذ.
+          {tr(
+            'يمكن تحديد values أو semantic للحقول وتعديل القواعد. يتحقق الخادم من الخطة قبل التنفيذ.',
+            'Set field values, semantics and rules. The server validates the plan before generation.',
+          )}
         </p>
         <button
           className="text-button"
@@ -192,14 +216,14 @@ export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan)
             setEditing(true);
           }}
         >
-          فتح محرر JSON
+          {tr('فتح محرر JSON', 'Open JSON editor')}
         </button>
         {editing && (
           <>
             <textarea
               className="code-editor"
               dir="ltr"
-              aria-label="خطة JSON"
+              aria-label={tr('خطة JSON', 'JSON plan')}
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
             />
@@ -208,7 +232,8 @@ export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan)
               onClick={() => {
                 try {
                   const p = JSON.parse(raw);
-                  if (!p.tables || !Array.isArray(p.tables)) throw Error('الخطة تحتاج tables');
+                  if (!p.tables || !Array.isArray(p.tables))
+                    throw Error(tr('الخطة تحتاج tables', 'The plan needs tables'));
                   onChange(p);
                   setError('');
                   setEditing(false);
@@ -217,7 +242,7 @@ export function PlanEditor({ plan, onChange }: { plan: Plan; onChange: (p: Plan)
                 }
               }}
             >
-              تطبيق التعديلات
+              {tr('تطبيق التعديلات', 'Apply changes')}
             </button>
           </>
         )}
@@ -231,7 +256,7 @@ export function PlanView({
   onChange,
   onGenerate,
   busy,
-  button = 'اعتماد الخطة وتوليد البيانات',
+  button,
 }: {
   plan: Plan;
   onChange: (p: Plan) => void;
@@ -239,39 +264,47 @@ export function PlanView({
   busy: boolean;
   button?: string;
 }) {
+  const tr = useText();
+
+  button ??= tr('اعتماد الخطة وتوليد البيانات', 'Approve and generate');
   const rows = plan.tables.reduce((sum, t) => sum + t.count, 0);
   return (
-    <section className="glass plan" aria-label="خطة البيانات">
+    <section className="glass plan" aria-label={tr('خطة البيانات', 'Data plan')}>
       <div className="section-heading">
         <div>
-          <h2>خطة بياناتك</h2>
+          <h2>{tr('خطة بياناتك', 'Your data plan')}</h2>
           <p>
-            {rows.toLocaleString('ar-SA')} سجل في {plan.tables.length} جداول مترابطة
+            {rows.toLocaleString(tr('ar-SA', 'en-US'))} {tr('سجل في', 'records across')}{' '}
+            {plan.tables.length} {tr('جداول مترابطة', 'linked tables')}
           </p>
         </div>
       </div>
       <ul className="plan-summary">
         {plan.tables.slice(0, 6).map((t) => (
           <li key={t.name}>
-            <span>{tableLabel(t.name)}</span>
-            <b>{t.count.toLocaleString('ar-SA')}</b>
+            <span>{tr(tableLabel(t.name), t.name.replaceAll('_', ' '))}</span>
+            <b>{t.count.toLocaleString(tr('ar-SA', 'en-US'))}</b>
           </li>
         ))}
       </ul>
       {plan.tables.length > 6 && (
-        <p className="muted">و{plan.tables.length - 6} جداول أخرى ضمن التفاصيل.</p>
+        <p className="muted">
+          {tr('و', 'and')}
+          {plan.tables.length - 6} {tr('جداول أخرى ضمن التفاصيل.', 'more tables in details.')}
+        </p>
       )}
-      <Disclosure title="إعدادات متقدمة">
+      <Disclosure title={tr('إعدادات متقدمة', 'Advanced settings')}>
         <fieldset disabled={busy}>
           <PlanEditor plan={plan} onChange={onChange} />
         </fieldset>
       </Disclosure>
       <div className="plan-footer">
         <small>
-          <ShieldCheck size={16} /> بيانات اختبارية. نتحقق منها قبل التنزيل.
+          <ShieldCheck size={16} />{' '}
+          {tr('بيانات اختبارية. نتحقق منها قبل التنزيل.', 'Test data is checked before download.')}
         </small>
         <button className="primary" disabled={busy} onClick={onGenerate}>
-          {busy ? <Busy>جارٍ البدء</Busy> : button}
+          {busy ? <Busy>{tr('جارٍ البدء', 'Starting')}</Busy> : button}
         </button>
       </div>
     </section>
@@ -288,6 +321,8 @@ export function JobResult({
   onStatus?: (status: string) => void;
   recovery?: (job: any) => ReactNode;
 }) {
+  const tr = useText();
+
   const [job, setJob] = useState<any>(null),
     [preview, setPreview] = useState<any>(null),
     [validation, setValidation] = useState<any>(null),
@@ -364,16 +399,16 @@ export function JobResult({
     <section className="glass result" data-job-id={jobId}>
       <div className="section-heading">
         <div>
-          <span className="eyebrow">مساحة النتائج</span>
+          <span className="eyebrow">{tr('مساحة النتائج', 'Results')}</span>
           <h2>
             {job?.status === 'complete'
-              ? 'بيانات جاهزة. علاقات موثوقة.'
-              : (job?.phase ?? 'جارٍ الاتصال')}
+              ? tr('بيانات جاهزة. علاقات موثوقة.', 'Data ready. Relationships verified.')
+              : (job?.phase ?? tr('جارٍ الاتصال', 'Connecting'))}
           </h2>
         </div>
         {job?.status === 'complete' && (
           <span className="tag success">
-            <Check size={15} /> اجتازت التحقق
+            <Check size={15} /> {tr('اجتازت التحقق', 'Verified')}
           </span>
         )}
       </div>
@@ -381,7 +416,7 @@ export function JobResult({
         <>
           <ErrorBox message={error} />
           <button className="secondary" onClick={() => setRetry((x) => x + 1)}>
-            إعادة المحاولة
+            {tr('إعادة المحاولة', 'Retry')}
           </button>
         </>
       )}
@@ -405,7 +440,7 @@ export function JobResult({
               })
             }
           >
-            <Square size={14} /> إلغاء المهمة
+            <Square size={14} /> {tr('إلغاء المهمة', 'Cancel job')}
           </button>
         </>
       )}
@@ -414,26 +449,35 @@ export function JobResult({
           <ErrorBox
             message={
               job.errorCode === 'FINANCIAL_AMBIGUITY'
-                ? 'نحتاج توضيحاً للمبالغ حتى لا تتغير حسابات مترابطة بشكل غير صحيح.'
+                ? tr(
+                    'نحتاج توضيحاً للمبالغ حتى لا تتغير حسابات مترابطة بشكل غير صحيح.',
+                    'Clarify the amounts to preserve related calculations.',
+                  )
                 : job.errorCode === 'SALARY_PERIOD'
-                  ? 'هل الرواتب شهرية أم سنوية؟ نحتاج تحديد الفترة قبل المتابعة.'
-                  : 'لم تكتمل المعالجة. يمكنك تعديل المدخلات والمحاولة مجدداً.'
+                  ? tr(
+                      'هل الرواتب شهرية أم سنوية؟ نحتاج تحديد الفترة قبل المتابعة.',
+                      'Are salaries monthly or annual?',
+                    )
+                  : tr(
+                      'لم تكتمل المعالجة. يمكنك تعديل المدخلات والمحاولة مجدداً.',
+                      'Processing failed. Edit your input and try again.',
+                    )
             }
           />
           {recovery?.(job)}
-          <Disclosure title="تفاصيل المشكلة">
+          <Disclosure title={tr('تفاصيل المشكلة', 'Error details')}>
             <p>{job.error}</p>
           </Disclosure>
           <button className="secondary" onClick={onClear}>
-            العودة وتعديل المدخلات
+            {tr('العودة وتعديل المدخلات', 'Edit input')}
           </button>
         </>
       )}
       {job?.status === 'cancelled' && (
         <>
-          <p>ألغيت المهمة.</p>
+          <p>{tr('ألغيت المهمة.', 'Job canceled.')}</p>
           <button className="secondary" onClick={onClear}>
-            العودة
+            {tr('العودة', 'Back')}
           </button>
         </>
       )}
@@ -441,19 +485,23 @@ export function JobResult({
         <>
           {job.kind === 'localization' && (
             <p className="notice">
-              تبقى المعرفات والعلاقات محفوظة. بعض المبالغ تقديرات؛ تميّز التفاصيل بينها وبين الأسعار
-              المرصودة.
+              {tr(
+                'تبقى المعرفات والعلاقات محفوظة. بعض المبالغ تقديرات؛ تميّز التفاصيل بينها وبين الأسعار المرصودة.',
+                'IDs and relationships are preserved. See details for estimated and observed prices.',
+              )}
             </p>
           )}
           <div className="export-bar">
             <div>
-              <strong>بياناتك جاهزة للتنزيل</strong>
-              <small>يشمل الملف جميع السجلات والجداول.</small>
+              <strong>{tr('بياناتك جاهزة للتنزيل', 'Ready to download')}</strong>
+              <small>
+                {tr('يشمل الملف جميع السجلات والجداول.', 'All tables and records are included.')}
+              </small>
             </div>
-            <Disclosure title="خيارات التنزيل">
+            <Disclosure title={tr('خيارات التنزيل', 'Download options')}>
               {' '}
               <label>
-                الصيغة
+                {tr('الصيغة', 'Format')}
                 <select value={format} onChange={(e) => setFormat(e.target.value)}>
                   <option value="json">JSON</option>
                   <option value="csv">CSV + ZIP</option>
@@ -467,12 +515,12 @@ export function JobResult({
                   >
                     Excel
                   </option>
-                  <option value="sql">SQL — لقاعدة البيانات</option>
+                  <option value="sql">{tr('SQL — لقاعدة البيانات', 'SQL for')}</option>
                 </select>
               </label>
               {format === 'sql' && (
                 <label>
-                  قاعدة البيانات
+                  {tr('قاعدة البيانات', 'Database')}
                   <select value={dialect} onChange={(e) => setDialect(e.target.value)}>
                     <option value="sqlite">SQLite</option>
                     <option value="postgres">PostgreSQL</option>
@@ -496,10 +544,10 @@ export function JobResult({
               }
             >
               {downloading ? (
-                <Busy>جارٍ التنزيل</Busy>
+                <Busy>{tr('جارٍ التنزيل', 'Downloading')}</Busy>
               ) : (
                 <>
-                  <ArrowDownToLine size={17} /> تنزيل{' '}
+                  <ArrowDownToLine size={17} /> {tr('تنزيل', 'Download')}{' '}
                   {format === 'xlsx'
                     ? 'Excel'
                     : format === 'json'
@@ -513,12 +561,12 @@ export function JobResult({
           </div>
           <div className="result-stats">
             <div>
-              <strong>{validation.checkedRows.toLocaleString('ar-SA')}</strong>
-              <span>سجل تم فحصه</span>
+              <strong>{validation.checkedRows.toLocaleString(tr('ar-SA', 'en-US'))}</strong>
+              <span>{tr('سجل تم فحصه', 'records checked')}</span>
             </div>
             <div>
               <strong>{preview.tables.length}</strong>
-              <span>جداول</span>
+              <span>{tr('جداول', 'tables')}</span>
             </div>
           </div>
           <div className="table-tabs">
@@ -528,7 +576,7 @@ export function JobResult({
                 className={table === t.name ? 'active' : ''}
                 onClick={() => setTable(t.name)}
               >
-                <bdi>{tableLabel(t.name)}</bdi>
+                <bdi>{tr(tableLabel(t.name), t.name.replaceAll('_', ' '))}</bdi>
                 <span>{t.count}</span>
               </button>
             ))}
@@ -536,36 +584,40 @@ export function JobResult({
           {selected && (
             <>
               <div className="preview-note">
-                معاينة أول{' '}
+                {tr('معاينة أول', 'Previewing the first')}{' '}
                 {selected.before
                   ? Math.min(3, selected.rows.length)
                   : Math.min(5, selected.rows.length)}{' '}
-                سجلات من {selected.count} · جميع السجلات ضمن التنزيل
+                {tr('سجلات من', 'records from')} {selected.count}{' '}
+                {tr('· جميع السجلات ضمن التنزيل', '· Download includes all rows')}
               </div>
               {selected.before && (
-                <section className="before-after" aria-label="مقارنة قبل التوطين وبعده">
-                  <h3>قبل التوطين وبعده</h3>
+                <section
+                  className="before-after"
+                  aria-label={tr('مقارنة قبل التوطين وبعده', 'Compare localized data')}
+                >
+                  <h3>{tr('قبل التوطين وبعده', 'Before and after localization')}</h3>
                   <div className="comparison">
                     <div>
-                      <h4>قبل</h4>
+                      <h4>{tr('قبل', 'Before')}</h4>
                       <DataTable rows={selected.before.slice(0, 3)} fields={selected.fields} />
                     </div>
                     <div>
-                      <h4>بعد</h4>
+                      <h4>{tr('بعد', 'After')}</h4>
                       <DataTable rows={selected.rows.slice(0, 3)} fields={selected.fields} />
                     </div>
                   </div>
                 </section>
               )}
               {selected.before ? (
-                <Disclosure title="عرض مزيد من السجلات">
+                <Disclosure title={tr('عرض مزيد من السجلات', 'Show more rows')}>
                   <DataTable rows={selected.rows} fields={selected.fields} />
                 </Disclosure>
               ) : (
                 <>
                   <DataTable rows={selected.rows.slice(0, 5)} fields={selected.fields} />
                   {selected.rows.length > 5 && (
-                    <Disclosure title="عرض مزيد من السجلات">
+                    <Disclosure title={tr('عرض مزيد من السجلات', 'Show more rows')}>
                       <DataTable rows={selected.rows} fields={selected.fields} />
                     </Disclosure>
                   )}
@@ -573,9 +625,11 @@ export function JobResult({
               )}
             </>
           )}
-          <Disclosure title="الدقة والمصادر">
+          <Disclosure title={tr('الدقة والمصادر', 'Accuracy and sources')}>
             {' '}
-            <Disclosure title={`نتائج التحقق — ${validation.checks.length} فحوصات`}>
+            <Disclosure
+              title={`${tr('نتائج التحقق —', 'Validation results —')} ${validation.checks.length} ${tr('فحوصات', 'checks')}`}
+            >
               <div className="check-list">
                 {validation.checks.map((c: string) => (
                   <span key={c}>
@@ -585,15 +639,18 @@ export function JobResult({
                 ))}
               </div>
               <p>
-                {validation.checkedCells.toLocaleString('ar-SA')} خلية تم فحصها. لا توجد أخطاء حرجة.
+                {validation.checkedCells.toLocaleString(tr('ar-SA', 'en-US'))}{' '}
+                {tr('خلية تم فحصها. لا توجد أخطاء حرجة.', 'cells checked. No critical errors.')}
               </p>
             </Disclosure>
             <Disclosure
-              title={`المصادر: ${research.evidence.filter((e: any) => e.applied).length} مطبقة من ${research.evidence.length} — عرض التفاصيل`}
+              title={`${tr('المصادر:', 'Sources:')} ${research.evidence.filter((e: any) => e.applied).length} ${tr('مطبقة من', 'used out of')} ${research.evidence.length} ${tr('— عرض التفاصيل', '— Details')}`}
             >
               <p className="muted">
                 {research.warning ??
-                  (research.status === 'not-needed' ? 'لم تتطلب هذه الخطة بحثاً اقتصادياً.' : '')}
+                  (research.status === 'not-needed'
+                    ? tr('لم تتطلب هذه الخطة بحثاً اقتصادياً.', 'No economic research required.')
+                    : '')}
               </p>
               {research.evidence.map((e: any, i: number) => (
                 <article className="evidence" key={i}>
@@ -602,13 +659,21 @@ export function JobResult({
                   </a>
                   <p>{e.finding}</p>
                   <small>
-                    {e.field} · {e.applied ? 'مطبق' : 'للمراجعة؛ غير مطبق'}
+                    {e.field} ·{' '}
+                    {e.applied
+                      ? tr('مطبق', 'Applied')
+                      : tr('للمراجعة؛ غير مطبق', 'For review only')}
                   </small>
                 </article>
               ))}
             </Disclosure>
             {preview.transforms && (
-              <Disclosure title="التحويلات والافتراضات الاقتصادية">
+              <Disclosure
+                title={tr(
+                  'التحويلات والافتراضات الاقتصادية',
+                  'Economic conversions and assumptions',
+                )}
+              >
                 <ul>
                   {preview.transforms.map((t: any, i: number) => (
                     <li key={i}>
@@ -625,24 +690,28 @@ export function JobResult({
               </Disclosure>
             )}
           </Disclosure>{' '}
-          <Disclosure title="تفاصيل الملف والاستيراد">
+          <Disclosure title={tr('تفاصيل الملف والاستيراد', 'File and import details')}>
             <p>
-              وقت المعالجة: {((job.durationMs ?? 0) / 1000).toFixed(1)} ثانية · حجم البيانات:{' '}
+              {tr('وقت المعالجة:', 'Processing time:')} {((job.durationMs ?? 0) / 1000).toFixed(1)}{' '}
+              {tr('ثانية · حجم البيانات:', 'seconds · Data size:')}{' '}
               {((job.outputBytes ?? 0) / 1024).toFixed(1)} KB
             </p>
             <p>
-              يحافظ JSON على الجداول والأنواع. يحتوي CSV ZIP على ملف لكل جدول وschema.json للعلاقات.
-              استورد الآباء قبل الأبناء وفق العلاقات. SQL يضيف سجلات إلى مخطط مطابق وفارغ؛ خذ نسخة
-              احتياطية أولاً.
+              {tr(
+                'يحافظ JSON على الجداول والأنواع. يحتوي CSV ZIP على ملف لكل جدول وschema.json للعلاقات. استورد الآباء قبل الأبناء وفق العلاقات. SQL يضيف سجلات إلى مخطط مطابق وفارغ؛ خذ نسخة احتياطية أولاً.',
+                'JSON preserves types and tables. CSV ZIP includes a file per table and schema.json. Import parents first. Back up your database before inserting SQL rows into a matching empty schema.',
+              )}
             </p>
             <p>
-              تنتهي صلاحية المهمة خلال 24 ساعة افتراضياً. SQL لقاعدة SQLite هو مسار التصدير المختبر
-              آلياً.
+              {tr(
+                'تنتهي صلاحية المهمة خلال 24 ساعة افتراضياً. SQL لقاعدة SQLite هو مسار التصدير المختبر آلياً.',
+                'Jobs expire after 24 hours by default. SQLite export is tested automatically.',
+              )}
             </p>
           </Disclosure>
-          <Disclosure title="إدارة النتيجة">
+          <Disclosure title={tr('إدارة النتيجة', 'Manage results')}>
             <button className="secondary" onClick={onClear}>
-              بدء مهمة جديدة
+              {tr('بدء مهمة جديدة', 'New job')}
             </button>
             <button
               className="text-button danger"
@@ -653,7 +722,7 @@ export function JobResult({
                 })
               }
             >
-              <Trash2 size={15} /> حذف هذه البيانات المؤقتة
+              <Trash2 size={15} /> {tr('حذف هذه البيانات المؤقتة', 'Delete temporary data')}
             </button>
           </Disclosure>
         </>
@@ -662,6 +731,8 @@ export function JobResult({
   );
 }
 function DataTable({ rows, fields }: { rows: any[]; fields: any[] }) {
+  const tr = useText();
+
   const ref = useRef<HTMLDivElement>(null),
     [overflow, setOverflow] = useState(false);
   const shown = [
@@ -682,7 +753,10 @@ function DataTable({ rows, fields }: { rows: any[]; fields: any[] }) {
     <>
       {overflow && (
         <small className="scroll-hint">
-          مرّر الجدول أفقياً لرؤية بقية الأعمدة، بما فيها المعرفات.
+          {tr(
+            'مرّر الجدول أفقياً لرؤية بقية الأعمدة، بما فيها المعرفات.',
+            'Scroll sideways to see all columns and IDs.',
+          )}
         </small>
       )}
       <div
@@ -690,14 +764,14 @@ function DataTable({ rows, fields }: { rows: any[]; fields: any[] }) {
         ref={ref}
         dir="ltr"
         tabIndex={overflow ? 0 : undefined}
-        aria-label="معاينة البيانات"
+        aria-label={tr('معاينة البيانات', 'Preview')}
       >
         <table dir="ltr">
           <thead>
             <tr>
               {shown.map((f) => (
                 <th scope="col" key={f.name} title={f.name}>
-                  {fieldLabel(f.name)}
+                  {tr(fieldLabel(f.name), f.name.replaceAll('_', ' '))}
                 </th>
               ))}
             </tr>
@@ -723,6 +797,8 @@ function DataTable({ rows, fields }: { rows: any[]; fields: any[] }) {
   );
 }
 export function Downloads({ active = true }: { active?: boolean }) {
+  const tr = useText();
+
   const [jobs, setJobs] = useState<any[]>([]),
     [selected, setSelected] = useState(''),
     [error, setError] = useState(''),
@@ -743,7 +819,7 @@ export function Downloads({ active = true }: { active?: boolean }) {
     return (
       <>
         <button className="secondary" onClick={() => setSelected('')}>
-          العودة إلى تنزيلاتي
+          {tr('العودة إلى تنزيلاتي', 'Back to downloads')}
         </button>
         <JobResult key={selected} jobId={selected} onClear={refresh} />
       </>
@@ -753,43 +829,54 @@ export function Downloads({ active = true }: { active?: boolean }) {
       {error && <ErrorBox message={error} />}
       <section className="glass">
         <div className="section-heading">
-          <h2>نتائجك المؤقتة</h2>
+          <h2>{tr('نتائجك المؤقتة', 'Job notifications and downloads')}</h2>
           <button className="secondary" disabled={loading} onClick={refresh}>
-            تحديث
+            {tr('تحديث', 'Refresh')}
           </button>
         </div>
         {loading ? (
-          <Busy>جارٍ استرجاع المهام</Busy>
+          <Busy>{tr('جارٍ استرجاع المهام', 'Loading jobs')}</Busy>
         ) : jobs.length === 0 ? (
           <p className="muted">
-            لا توجد مهام محفوظة لهذا المتصفح. ابدأ بالتوليد أو التوطين لتظهر نتائجك هنا.
+            {tr(
+              'لا توجد مهام محفوظة لهذا المتصفح. ابدأ بالتوليد أو التوطين لتظهر نتائجك هنا.',
+              'No jobs saved in this browser. Generate or localize data to see results here.',
+            )}
           </p>
         ) : (
           <div className="schema-grid">
             {jobs.map((j) => (
               <article className="schema-card" key={j.id}>
-                <strong>{j.kind === 'localization' ? 'توطين سعودي' : 'توليد بيانات'}</strong>
+                <strong>
+                  {j.kind === 'localization'
+                    ? tr('توطين سعودي', 'Saudi localization')
+                    : tr('توليد بيانات', 'Data generation')}
+                </strong>
                 <p>
                   <small>
-                    {j.plan.tables.length} جداول · {new Date(j.created).toLocaleString('ar-SA')}
+                    {j.plan.tables.length} {tr('جداول ·', 'tables ·')}{' '}
+                    {new Date(j.created).toLocaleString(tr('ar-SA', 'en-US'))}
                   </small>
                 </p>
                 <span className="tag">
                   {
                     {
-                      complete: 'جاهزة',
-                      failed: 'فشلت',
-                      running: 'قيد التنفيذ',
-                      pending: 'في الانتظار',
-                      cancelled: 'ملغاة',
+                      complete: tr('جاهزة', 'Ready'),
+                      failed: tr('فشلت', 'Failed'),
+                      running: tr('قيد التنفيذ', 'Running'),
+                      pending: tr('في الانتظار', 'Queued'),
+                      cancelled: tr('ملغاة', 'Canceled'),
                     }[j.status as string]
                   }
                 </span>
                 <p>
-                  <small>تنتهي: {new Date(j.expires).toLocaleString('ar-SA')}</small>
+                  <small>
+                    {tr('تنتهي:', 'Expires:')}{' '}
+                    {new Date(j.expires).toLocaleString(tr('ar-SA', 'en-US'))}
+                  </small>
                 </p>
                 <button className="secondary" onClick={() => setSelected(j.id)}>
-                  عرض النتيجة
+                  {tr('عرض النتيجة', 'View result')}
                 </button>
               </article>
             ))}
