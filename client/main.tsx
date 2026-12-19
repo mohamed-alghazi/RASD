@@ -2,6 +2,7 @@ import { useText, LanguageProvider, LanguageSwitch } from './language';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
+  Github,
   ArrowUpLeft,
   ArrowUp,
   ArrowLeft,
@@ -219,12 +220,21 @@ function App() {
         <div className="footer-brand">
           RASD <span>{tr('بيانات تفهم مشروعك.', 'Test data for your project.')}</span>
         </div>
-        <span>
-          {tr(
-            'بيانات اصطناعية · خصوصية أولاً · سياق سعودي',
-            'Synthetic data · Privacy first · Saudi context',
-          )}
-        </span>
+        <div className="credits" dir="ltr">
+          <span>
+            <Github aria-hidden="true" size={17} /> Made by
+          </span>
+          {['mohamed-alghazi', 'mirroredmohammed', 'aysaama'].map((user) => (
+            <a
+              key={user}
+              href={'https://github.com/' + user}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @{user}
+            </a>
+          ))}
+        </div>
         <small>RASD © {new Date().getFullYear()}</small>
       </footer>
     </div>

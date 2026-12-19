@@ -764,7 +764,7 @@ html[lang='en'] .text-button .lucide-arrow-up-left {
 body,
 .app {
   background: #030303;
-  color: #56ffab;
+  color: white;
 }
 .app::after,
 .app::before {
@@ -782,9 +782,11 @@ footer,
 }
 .site-header nav button.selected,
 .site-header nav button:hover,
-.languages button,
 .languages button:hover {
-  color: #56ffab;
+  color: white;
+}
+.languages button[aria-pressed='false']:not(:hover) {
+  color: #aaa;
 }
 .languages button[aria-pressed='true'] {
   text-shadow: 0 0 12px #fff8;
@@ -796,20 +798,28 @@ footer,
   color: #56ffab;
   font-weight: 700;
   letter-spacing: -0.02em;
-  text-shadow: 0 0 7px #00ff8877, 0 0 20px #00ff8855;
-  transition: color .25s, text-shadow .25s;
+  text-shadow:
+    0 0 7px #00ff8877,
+    0 0 20px #00ff8855;
+  transition:
+    color 0.25s,
+    text-shadow 0.25s;
 }
 .origin svg {
   width: 29px;
   flex: none;
   color: #17ff90;
   transform-origin: bottom center;
-  transition: transform .3s, filter .3s;
+  transition:
+    transform 0.3s,
+    filter 0.3s;
   filter: drop-shadow(0 0 3px #00ff91bb) drop-shadow(0 0 9px #00ef8980);
 }
 .origin:is(:hover, :active) {
   color: #acffd1;
-  text-shadow: 0 0 6px #00ff88, 0 0 24px #00ff88aa;
+  text-shadow:
+    0 0 6px #00ff88,
+    0 0 24px #00ff88aa;
 }
 .origin:is(:hover, :active) svg {
   filter: drop-shadow(0 0 4px #00ff91) drop-shadow(0 0 13px #00ff91bb);
@@ -952,5 +962,55 @@ html[lang='en'] .card-top svg {
   }
   .service-card .card-top {
     margin-bottom: 10px;
+  }
+}
+footer .credits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  font:
+    13px/1.6 Arial,
+    sans-serif;
+  color: #aaa;
+}
+.credits a {
+  color: white;
+  text-decoration: none;
+}
+.credits a:hover,
+.credits a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 990px) {
+  .app footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  .credits span {
+    width: 100%;
+    text-align: center;
+  }
+}
+.credits span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.app footer {
+  direction: ltr;
+}
+@media (min-width: 991px) {
+  .app footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .app footer > small {
+    justify-self: end;
   }
 }

@@ -2,9 +2,9 @@
 
 We built RASD at the **Tuwaiq and Replit Hackathon** to generate synthetic test data for the Saudi market.
 
-**Team:** [@mohamed-alghazi](https://github.com/mohamed-alghazi) · [@mirroredmohammed](https://github.com/mirroredmohammed) · [@aysaama](https://github.com/aysaama)
+**Made by** [@mohamed-alghazi](https://github.com/mohamed-alghazi) · [@mirroredmohammed](https://github.com/mirroredmohammed) · [@aysaama](https://github.com/aysaama)
 
-![RASD desktop interface](docs/images/rasd-desktop-sa.png)
+![RASD desktop interface](docs/images/rasd-team.png)
 
 ## Features
 
