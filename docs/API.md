@@ -12,6 +12,7 @@ All endpoints are same-origin. An opaque `rasd_owner` HttpOnly cookie isolates c
 | PUT | `/api/sessions/:id/plan` | Replace/revalidate editable plan; invalidates approval |
 | POST | `/api/sessions/:id/approve` | `{revision}` explicitly approves current plan |
 | POST | `/api/sessions/:id/generate` | Generate only an approved current plan |
+| POST | `/api/plans/template` | Build a validated local plan for `{domain,count,seed?}`; no job or AI request is started (count 1–1000) |
 | POST | `/api/plans/validate` | Normalize/validate a full intermediate plan |
 | POST | `/api/schema/inspect` | Multipart single schema upload → editable plan |
 | POST | `/api/jobs/generate` | Reviewed full plan → generation job |

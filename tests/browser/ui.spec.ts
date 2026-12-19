@@ -77,7 +77,7 @@ test('Quick Generate uploads, generates and downloads Excel automatically withou
     if (r.method() === 'POST' && r.url().endsWith('/api/jobs/generate')) starts++;
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'لديّ مخطط جاهز' }).click();
+  await page.getByRole('button', { name: 'ابدأ التوليد', exact: true }).click();
   const q = workspace(page, 'quick');
   await q.locator('input[type=file]').setInputFiles(path.resolve('examples/contracting.sql'));
   await ready(q);
@@ -104,7 +104,7 @@ test('optional advanced counts remain usable and produce a real 100-row download
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'لديّ مخطط جاهز' }).click();
+  await page.getByRole('button', { name: 'ابدأ التوليد', exact: true }).click();
   const q = workspace(page, 'quick');
   await q.locator('input[type=file]').setInputFiles(path.resolve('examples/contracting.sql'));
   await ready(q);
@@ -177,7 +177,7 @@ test('unknown required text asks one plain-language question, with no JSON editi
     if (r.method() === 'POST' && r.url().endsWith('/api/jobs/generate')) starts++;
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'لديّ مخطط جاهز' }).click();
+  await page.getByRole('button', { name: 'ابدأ التوليد', exact: true }).click();
   const q = workspace(page, 'quick');
   await q.locator('input[type=file]').setInputFiles({
     name: 'science.sql',
@@ -200,7 +200,7 @@ test('switching services preserves the result and chat draft without restarting 
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'لديّ مخطط جاهز' }).click();
+  await page.getByRole('button', { name: 'ابدأ التوليد', exact: true }).click();
   const q = workspace(page, 'quick');
   await q.locator('input[type=file]').setInputFiles(path.resolve('examples/contracting.sql'));
   await ready(q);
@@ -290,7 +290,7 @@ test('network retry retrieves the real result without submitting a duplicate gen
     } else await route.continue();
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'لديّ مخطط جاهز' }).click();
+  await page.getByRole('button', { name: 'ابدأ التوليد', exact: true }).click();
   const q = workspace(page, 'quick');
   await q.locator('input[type=file]').setInputFiles(path.resolve('examples/contracting.sql'));
   await expect(q.getByRole('alert')).toContainText('تعذر الاتصال');
@@ -378,4 +378,20 @@ test('an unsupported salary period offers preservation instead of forcing an inc
     salary_period: 'biweekly',
     currency: 'USD',
   });
+});
+
+test('Local template flow reviews a plan, generates real rows and downloads them', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'ابدأ التوليد', exact: true }).click();
+  const q = workspace(page, 'quick');
+  await q.getByRole('button', { name: /الجامعات/ }).click();
+  await q.getByLabel('عدد الطلاب').fill('24');
+  await q.getByRole('button', { name: 'عرض خطة القالب' }).click();
+  await expect(q.getByRole('region', { name: 'خطة البيانات' })).toBeVisible();
+  await q.getByRole('button', { name: 'اعتماد الخطة وتوليد البيانات' }).click();
+  await ready(q);
+  const output = await jsonDownload(page, q);
+  expect(output.students).toHaveLength(24);
 });
