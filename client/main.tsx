@@ -56,7 +56,7 @@ const services = [
     icon: Zap,
     title: 'التوليد السريع',
     en: 'SCHEMA TO DATA',
-    description: 'ارفع مخططك. نحلله ونولّد بيانات جاهزة تلقائياً.',
+    description: 'اختر قالبًا جاهزًا أو ارفع مخططك لتوليد بيانات مترابطة.',
     tag: 'متوافق مع مخططك',
   },
   {
@@ -156,7 +156,7 @@ function App() {
             {page === 'chat'
               ? 'حوار بسيط. خطة واضحة. بيانات مترابطة بعد اعتمادك.'
               : page === 'quick'
-                ? 'ارفع مخططك، وسنتولى التحليل والتوليد والتحقق.'
+                ? 'اختر قالبًا جاهزًا أو ارفع مخططك، وسنتولى التوليد والتحقق.'
                 : page === 'downloads'
                   ? 'استرجع مهام هذا المتصفح، وافحص النتائج أو نزّلها قبل انتهاء صلاحيتها.'
                   : 'ارفع بياناتك. نتولى التحليل والبحث والتوطين، مع حفظ العلاقات.'}
@@ -213,11 +213,11 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
             ولّد بيانات مترابطة، دقيقة، ومصممة للسياق السعودي.
           </p>
           <div className="hero-actions">
-            <button className="primary large" onClick={() => onNavigate('chat')}>
-              ابدأ بالمحادثة <ArrowUpLeft size={19} />
+            <button className="primary large" onClick={() => onNavigate('quick')}>
+              ابدأ التوليد <ArrowUpLeft size={19} />
             </button>
-            <button className="secondary large" onClick={() => onNavigate('quick')}>
-              <Braces size={19} /> لديّ مخطط جاهز
+            <button className="secondary large" onClick={() => onNavigate('chat')}>
+              <MessageSquare size={19} /> ابدأ بالمحادثة
             </button>
           </div>
           <button className="text-button" onClick={() => onNavigate('localize')}>
@@ -412,7 +412,50 @@ function Quick() {
     [job, setJob] = useState(''),
     [name, setName] = useState(''),
     [status, setStatus] = useState(''),
-    [count, setCount] = useState(20);
+    [count, setCount] = useState(20),
+    [template, setTemplate] = useState<'employees' | 'commerce' | 'university'>('employees'),
+    [templateCount, setTemplateCount] = useState(100),
+    [fromTemplate, setFromTemplate] = useState(false);
+  const templates = {
+    employees: {
+      title: 'الموظفون',
+      detail: 'شركات وأقسام وموظفون ومشاريع',
+      countLabel: 'عدد الموظفين',
+    },
+    commerce: {
+      title: 'التجارة',
+      detail: 'منتجات وعملاء وطلبات ومدفوعات',
+      countLabel: 'عدد العملاء والطلبات (لكل جدول)',
+    },
+    university: {
+      title: 'الجامعات',
+      detail: 'جامعات وكليات وأقسام وطلاب',
+      countLabel: 'عدد الطلاب',
+    },
+  };
+  async function loadTemplate() {
+    if (busy) return;
+    if (!Number.isInteger(templateCount) || templateCount < 1 || templateCount > 1000) {
+      setError('اختر عددًا صحيحًا من 1 إلى 1000.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const { plan: draft } = await post<{ plan: Plan }>('/plans/template', {
+        domain: template,
+        count: templateCount,
+      });
+      setPlan(draft);
+      setName('قالب ' + templates[template].title);
+      setFromTemplate(true);
+      setCount(templateCount);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const working = busy || ['pending', 'running'].includes(status);
   async function generate(p: Plan) {
     setBusy(true);
@@ -444,6 +487,7 @@ function Quick() {
       const p = quickDefaults(await api<Plan>('/schema/inspect', { method: 'POST', body: form }));
       setPlan(p);
       setName(files[0].name);
+      setFromTemplate(false);
       if (!missingValues(p).length) await generate(p);
     } catch (e) {
       setError((e as Error).message);
@@ -457,6 +501,7 @@ function Quick() {
     setStatus('');
     setError('');
     setName('');
+    setFromTemplate(false);
   }
   function clear() {
     if (status === 'complete') reset();
@@ -470,28 +515,71 @@ function Quick() {
     <>
       {error && <ErrorBox message={error} />}
       {!plan ? (
-        <section className="glass">
-          <Upload
-            accept=".sql,.prisma,.sqlite,.db,.zip"
-            onFiles={upload}
-            busy={busy}
-            label="ارفع مخططك أو ملف المشروع"
-          />
-          <p className="upload-limits">SQL وPrisma وSQLite حتى 4 MiB · ZIP حتى 20 MiB</p>
-          <Disclosure title="الصيغ والحدود">
-            <p>
-              ندعم مجموعة من أوامر إنشاء الجداول والمفاتيح والعلاقات؛ الصيغ غير المدعومة تظهر برسالة
-              واضحة. حتى 50 جدولاً و20000 سجل و250000 خلية إجمالاً.
-            </p>
-          </Disclosure>
-        </section>
+        <>
+          <section className="glass template-picker">
+            <div className="template-heading">
+              <div>
+                <h2>ابدأ بقالب جاهز</h2>
+                <p>توليد محلي بدون ملف أو مفتاح ذكاء اصطناعي.</p>
+              </div>
+              <Database size={25} aria-hidden="true" />
+            </div>
+            <div className="template-options" role="group" aria-label="قوالب البيانات">
+              {(Object.keys(templates) as (keyof typeof templates)[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="template-option"
+                  aria-pressed={template === key}
+                  disabled={busy}
+                  onClick={() => setTemplate(key)}
+                >
+                  <strong>{templates[key].title}</strong>
+                  <span>{templates[key].detail}</span>
+                </button>
+              ))}
+            </div>
+            <div className="template-controls">
+              <label>
+                {templates[template].countLabel}
+                <input
+                  type="number"
+                  min="1"
+                  max="1000"
+                  step="1"
+                  value={templateCount}
+                  disabled={busy}
+                  onChange={(e) => setTemplateCount(Number(e.target.value))}
+                />
+              </label>
+              <button className="primary" disabled={busy} onClick={loadTemplate}>
+                {busy ? <Busy>جارٍ التحضير</Busy> : 'عرض خطة القالب'} <ArrowLeft size={16} />
+              </button>
+            </div>
+          </section>
+          <section className="glass">
+            <Upload
+              accept=".sql,.prisma,.sqlite,.db,.zip"
+              onFiles={upload}
+              busy={busy}
+              label="ارفع مخططك أو ملف المشروع"
+            />
+            <p className="upload-limits">SQL وPrisma وSQLite حتى 4 MiB · ZIP حتى 20 MiB</p>
+            <Disclosure title="الصيغ والحدود">
+              <p>
+                ندعم مجموعة من أوامر إنشاء الجداول والمفاتيح والعلاقات؛ الصيغ غير المدعومة تظهر
+                برسالة واضحة. حتى 50 جدولاً و20000 سجل و250000 خلية إجمالاً.
+              </p>
+            </Disclosure>
+          </section>
+        </>
       ) : (
         <>
           <div className="file-pill">
             <Braces size={17} />
             <bdi>{name}</bdi>
             <button className="text-button" disabled={working} onClick={reset}>
-              رفع ملف آخر
+              {fromTemplate ? 'اختيار قالب آخر' : 'رفع ملف آخر'}
             </button>
           </div>
           {!job && missing && (
@@ -504,7 +592,15 @@ function Quick() {
               }}
             />
           )}
-          {!job && !missing && (
+          {!job && !missing && fromTemplate && (
+            <PlanView
+              plan={plan}
+              onChange={setPlan}
+              busy={working}
+              onGenerate={() => generate(plan)}
+            />
+          )}
+          {!job && !missing && !fromTemplate && (
             <section className="glass">
               <p>مخططك جاهز: {plan.tables.length} جداول. سننشئ البيانات ونتحقق منها تلقائياً.</p>
               <button className="primary" disabled={working} onClick={() => generate(plan)}>
@@ -513,7 +609,7 @@ function Quick() {
             </section>
           )}
           {job && <JobResult key={job} jobId={job} onClear={clear} onStatus={setStatus} />}
-          {!missing && (
+          {!missing && (!fromTemplate || !!job) && (
             <Disclosure title="إعدادات متقدمة">
               <fieldset disabled={working}>
                 <label>

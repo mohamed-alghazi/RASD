@@ -13,6 +13,7 @@ import { aiTurn } from './ai.js';
 import { aiStatus } from './provider.js';
 import { schemaUpload, dataUploads, inferPlan, type Upload } from './files.js';
 import { generate } from './generator.js';
+import { domainPlan } from './catalog.js';
 import { validate } from './validation.js';
 import { exportData } from './exports.js';
 import { localize } from './localization.js';
@@ -298,6 +299,18 @@ export async function createApp(
     } finally {
       active--;
     }
+  });
+  // Templates provide a reviewed, explicit alternative to AI or schema uploads.
+  app.post('/api/plans/template', async (req) => {
+    const body = z
+      .object({
+        domain: z.enum(['employees', 'commerce', 'university']),
+        count: z.number().int().min(1).max(1000),
+        seed: z.number().int().min(0).max(2147483647).default(42),
+      })
+      .strict()
+      .parse(req.body);
+    return { plan: checkPlan(domainPlan(body.domain, body.count, body.seed)) };
   });
   app.post('/api/plans/validate', async (req) => ({ valid: true, plan: checkPlan(req.body) }));
   app.post('/api/jobs/generate', async (req) => startGeneration(req.owner, checkPlan(req.body)));
