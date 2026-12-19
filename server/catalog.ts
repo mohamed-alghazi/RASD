@@ -43,6 +43,10 @@ export const families = [
   'العمري',
   'الهاجري',
 ];
+export function saudiName(i: number) {
+  const family = (7 * i + Math.floor(i / firstNames.length)) % families.length;
+  return firstNames[i % firstNames.length] + ' ' + families[family];
+}
 export const cities = [
   'الرياض',
   'جدة',
@@ -173,7 +177,10 @@ export function domainPlan(domain: Domain, count = 100, seed = 42): Plan {
           f('department_id', 'integer'),
           f('name', 'string', { semantic: 'name' }),
           f('email', 'string', { semantic: 'email' }),
-          f('job_title', 'string', { semantic: 'title' }),
+          f('job_title', 'string', {
+            semantic: 'title',
+            values: ['مهندس مدني', 'محاسب', 'مشرف تشغيل', 'أخصائي موارد بشرية', 'مدير مشروع'],
+          }),
           f('experience', 'integer', { min: 0, max: 20, semantic: 'experience' }),
           f('salary', 'decimal', {
             semantic: 'salary',
@@ -274,9 +281,33 @@ export function domainPlan(domain: Domain, count = 100, seed = 42): Plan {
       ),
     ];
     base.rules = [
-      { kind: 'mirror', table: 'order_items', field: 'unit_price', sourceTable: 'products', sourceKey: 'id', foreignKey: 'product_id', sourceField: 'price' },
-      { kind: 'rollup', table: 'orders', field: 'total', childTable: 'order_items', childForeignKey: 'order_id', parentKey: 'id', childField: 'total' },
-      { kind: 'mirror', table: 'payments', field: 'amount', sourceTable: 'orders', sourceKey: 'id', foreignKey: 'order_id', sourceField: 'total' },
+      {
+        kind: 'mirror',
+        table: 'order_items',
+        field: 'unit_price',
+        sourceTable: 'products',
+        sourceKey: 'id',
+        foreignKey: 'product_id',
+        sourceField: 'price',
+      },
+      {
+        kind: 'rollup',
+        table: 'orders',
+        field: 'total',
+        childTable: 'order_items',
+        childForeignKey: 'order_id',
+        parentKey: 'id',
+        childField: 'total',
+      },
+      {
+        kind: 'mirror',
+        table: 'payments',
+        field: 'amount',
+        sourceTable: 'orders',
+        sourceKey: 'id',
+        foreignKey: 'order_id',
+        sourceField: 'total',
+      },
       {
         kind: 'finance',
         table: 'order_items',

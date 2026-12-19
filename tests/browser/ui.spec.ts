@@ -58,7 +58,7 @@ async function ready(scope: any) {
 test('Arabic homepage and mobile navigation remain usable', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('heading', { name: /مشروعك يستحق/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /بيانات اختبار أفضل/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'القائمة', exact: true }).click();

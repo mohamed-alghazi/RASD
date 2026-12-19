@@ -66,3 +66,25 @@ describe('reviewable local templates', () => {
     }
   });
 });
+
+describe('offline chat', () => {
+  it.each([
+    ['employees', '٣٠ موظف', 'employees'],
+    ['commerce', 'Generate 30 customers', 'customers'],
+    ['university', '30 students', 'students'],
+  ])('reviews a %s plan without a provider', async (domain, message, table) => {
+    const session = (await req('POST', '/api/sessions', { domain })).json();
+    const root = '/api/sessions/' + session.id;
+    const turn = (await req('POST', root + '/messages', { message, local: true })).json();
+    expect(turn.plan.tables.find((t: any) => t.name === table).count).toBe(30);
+    expect((await req('POST', root + '/generate')).statusCode).toBe(409);
+    expect((await req('POST', root + '/approve', { revision: turn.revision })).statusCode).toBe(
+      200,
+    );
+    const invalid = (
+      await req('POST', root + '/messages', { message: '2000', local: true })
+    ).json();
+    expect(invalid.plan).toBeUndefined();
+    expect(invalid.approved).toBe(false);
+  });
+});

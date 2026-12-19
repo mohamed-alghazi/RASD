@@ -6,7 +6,7 @@ import {
   type BenchmarkResearch,
 } from './benchmarks.js';
 import { fail, type Dataset, type Plan } from '../shared/schema.js';
-import { cities, families, firstNames } from './catalog.js';
+import { cities, saudiName } from './catalog.js';
 import { semantic, reconcile } from './generator.js';
 import { validate } from './validation.js';
 export interface Transform {
@@ -54,7 +54,7 @@ export function localize(
         if (f.type === 'string')
           switch (s) {
             case 'name':
-              v = firstNames[i % 20] + ' ' + families[Math.floor(i / 20) % 20];
+              v = saudiName(i);
               break;
             case 'email':
               v = `person${i + 1}@example.test`;
@@ -66,7 +66,7 @@ export function localize(
               v = cities[i % cities.length];
               break;
             case 'address':
-              v = `حي النخيل، شارع ${i + 1}، الرياض`;
+              v = `حي النخيل، شارع ${i + 1}، ${cities[i % cities.length]}`;
               break;
             case 'title': {
               const translations: Record<string, string> = {

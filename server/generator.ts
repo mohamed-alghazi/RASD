@@ -11,7 +11,7 @@ import {
   type Row,
   type Table,
 } from '../shared/schema.js';
-import { cities, families, firstNames, products, titles } from './catalog.js';
+import { cities, saudiName, products, titles } from './catalog.js';
 export function random(seed: number) {
   let state = seed >>> 0;
   return () => {
@@ -51,10 +51,7 @@ function value(f: Field, t: Table, i: number, rng: () => number): Row[string] {
   let result: string;
   switch (s) {
     case 'name':
-      result =
-        firstNames[i % firstNames.length] +
-        ' ' +
-        families[Math.floor(i / firstNames.length) % families.length];
+      result = saudiName(i);
       break;
     case 'email':
       result = `user${i + 1}@example.test`;

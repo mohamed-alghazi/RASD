@@ -86,3 +86,45 @@ export async function aiTurn(
     'لم ينتج النموذج خطة صالحة بعد محاولتين. احتفظنا بالمحادثة؛ أعد صياغة المتطلبات وحاول مجدداً.',
   );
 }
+
+// Explicit offline mode: parse a single count, never infer unsupported constraints.
+export function localTurn(state: ChatState, message: string) {
+  const text = message.trim().replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632));
+  const labels = {
+    employees: ['employees?', 'موظف(?:ين|اً|ا)?', 'employees'],
+    commerce: ['customers?', 'عميل(?:اً|ا)?|عملاء', 'customers'],
+    university: ['students?', 'طالب(?:اً|ا)?|طلاب', 'students'],
+  }[state.domain];
+  const arabic = /[ء-ي٠-٩]/.test(message);
+  const match = text.match(
+    new RegExp(
+      '^(?:(?:generate|create|أبغى|أريد|ولد|ولّد)\\s+)?([0-9]{1,4})(?:\\s+(?:' +
+        labels[0] +
+        '|' +
+        labels[1] +
+        '))?[.!؟]?$',
+      'i',
+    ),
+  );
+  const count = Number(match?.[1]);
+  if (!Number.isInteger(count) || count < 1 || count > 1000)
+    return {
+      result: {
+        requirements: '',
+        reply: arabic
+          ? 'أرسل عددًا فقط بين ١ و١٠٠٠ للقالب المحدد.'
+          : 'Enter one number from 1 to 1000 for the selected template.',
+      },
+      plan: undefined,
+    };
+  const plan = checkPlan(domainPlan(state.domain, count));
+  return {
+    plan,
+    result: {
+      requirements: text,
+      reply: arabic
+        ? 'أعددت خطة محلية للقالب المحدد بعدد ' + count + '. راجع الجداول قبل التوليد.'
+        : 'Local template: ' + labels[2] + ' = ' + count + '. Review the tables before generating.',
+    },
+  };
+}

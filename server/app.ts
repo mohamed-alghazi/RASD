@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, checkPlan, fail, type Plan } from '../shared/schema.js';
 import { Store, type Job } from './store.js';
-import { aiTurn } from './ai.js';
+import { aiTurn, localTurn } from './ai.js';
 import { aiStatus } from './provider.js';
 import { schemaUpload, dataUploads, inferPlan, type Upload } from './files.js';
 import { generate } from './generator.js';
@@ -241,14 +241,16 @@ export async function createApp(
     async (req) => {
       const c = store.chat(id.parse((req.params as any).id), req.owner);
       const body = z
-        .object({ message: z.string().trim().min(1).max(4000) })
+        .object({ message: z.string().trim().min(1).max(4000), local: z.boolean().optional() })
         .strict()
         .parse(req.body);
       if (busyChats.has(c.id)) throw new AppError(409, 'CHAT_BUSY', 'انتظر الرد الحالي');
       if (c.messages.length >= 100) fail('وصلت المحادثة إلى حد 100 رسالة؛ ابدأ محادثة جديدة');
       busyChats.add(c.id);
       try {
-        const { result, plan } = await (options.ai ?? aiTurn)(c, body.message);
+        const { result, plan } = body.local
+          ? localTurn(c, body.message)
+          : await (options.ai ?? aiTurn)(c, body.message);
         c.messages.push(
           { role: 'user', content: body.message },
           { role: 'assistant', content: result.reply },

@@ -890,7 +890,10 @@ function Chat({ configured }: { configured?: boolean }) {
     setBusy(true);
     setError('');
     try {
-      const s = await post('/sessions/' + session.id + '/messages', { message });
+      const s = await post('/sessions/' + session.id + '/messages', {
+        message,
+        local: configured !== true,
+      });
       if (ticket !== epoch.current) return;
       setSession(s);
       setPlan(s.plan ?? null);
@@ -1004,8 +1007,8 @@ function Chat({ configured }: { configured?: boolean }) {
       {configured === false && (
         <div className="notice">
           {tr(
-            'المحادثة غير متاحة حالياً. يمكنك استخدام التوليد السريع أو التوطين، ثم المحاولة لاحقاً.',
-            'Chat is unavailable. Try quick generation or localization instead.',
+            'وضع القوالب المحلي بدون ذكاء اصطناعي. اختر المجال وأدخل العدد من ١ إلى ١٠٠٠.',
+            'Local template mode (no AI). Select a domain and enter a count from 1 to 1000.',
           )}
         </div>
       )}
@@ -1040,7 +1043,11 @@ function Chat({ configured }: { configured?: boolean }) {
                   {m.role === 'assistant' && <span className="avatar">{tr('ر', 'R')}</span>}
                   <ConversationText
                     key={session.id + '-' + i}
-                    content={m.content}
+                    content={
+                      i === 0 && configured !== true
+                        ? tr('كم سجلًا تحتاج؟', 'How many records do you need?')
+                        : m.content
+                    }
                     collapsible={m.role === 'assistant'}
                   />
                 </div>
@@ -1060,10 +1067,14 @@ function Chat({ configured }: { configured?: boolean }) {
                 value={message}
                 disabled={busy || !session}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder={tr(
-                  'مثلاً: شركة مقاولات، 100 موظف، وخمسة أقسام...',
-                  'Example: A construction company with 100 employees and five departments…',
-                )}
+                placeholder={
+                  configured !== true
+                    ? tr('مثلاً ١٠٠', 'Example: 100')
+                    : tr(
+                        'مثلاً: شركة مقاولات، 100 موظف، وخمسة أقسام...',
+                        'Example: A construction company with 100 employees and five departments…',
+                      )
+                }
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
@@ -1094,7 +1105,14 @@ function Chat({ configured }: { configured?: boolean }) {
           <div className="messages">
             {session?.messages.map((m: any, i: number) => (
               <div className={'message ' + m.role} key={i}>
-                <ConversationText content={m.content} collapsible={m.role === 'assistant'} />
+                <ConversationText
+                  content={
+                    i === 0 && configured !== true
+                      ? tr('كم سجلًا تحتاج؟', 'How many records do you need?')
+                      : m.content
+                  }
+                  collapsible={m.role === 'assistant'}
+                />
               </div>
             ))}
           </div>
