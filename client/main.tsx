@@ -19,7 +19,6 @@ import {
   Check,
   ChevronLeft,
   History,
-  Bell,
 } from 'lucide-react';
 import { periodUnit } from '../shared/semantics';
 import { quickDefaults, missingValues, withFieldValues, tableLabel } from './workflows';
@@ -141,17 +140,21 @@ function App() {
               {s.title}
             </button>
           ))}
-        </nav>
-        <div className="header-end">
           <button
-            className="alerts"
-            aria-label={tr('تنزيلاتي', 'Downloads')}
-            title={tr('إشعارات المهام والتنزيلات', 'Job notifications and downloads')}
+            className={page === 'downloads' ? 'selected' : ''}
             onClick={() => navigate('downloads')}
           >
-            <Bell size={19} />
+            {tr('تنزيلاتي', 'Downloads')}
           </button>
-          <span className="origin">{tr('صنع في السعودية', 'Made in Saudi Arabia')}</span>
+        </nav>
+        <div className="header-end">
+          <span className="origin">
+            <span>{tr('صنع في السعودية', 'Made in Saudi Arabia')}</span>
+            <svg aria-hidden="true" viewBox="0 0 40 44" fill="currentColor">
+              <path d="M18 40Q21 27 19 15H21Q21 29 24 40Z" />
+              <path d="M20 15Q16 6 6 9Q13 1 20 10Q25 0 35 8Q26 6 20 15M20 15Q10 7 1 20Q10 15 20 15Q31 14 39 20Q33 7 20 15M20 14Q8 14 8 29Q13 20 20 14Q27 20 32 29Q32 14 20 14M20 12Q15 6 20 1Q25 6 20 12" />
+            </svg>
+          </span>
           <button
             className="menu-button"
             aria-label={tr('القائمة', 'Menu')}
@@ -233,141 +236,26 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
   return (
     <main>
       <section className="hero">
-        <div className="hero-grid" />
         <div className="hero-copy">
-          <div className="hero-badge">
-            <span /> {tr('بيانات اصطناعية. واقعية بلا تعقيد.', 'Synthetic data for testing')}
-          </div>
-          <h1>
-            {tr('مشروعك يستحق', 'Test data')}
-            <br />
-            {tr('بيانات', 'that')} <em>{tr('تفهمه.', 'fits.')}</em>
-          </h1>
+          <h1>{tr('بيانات اختبار أفضل.', 'Better test data.')}</h1>
           <p>
-            {tr('من فكرتك إلى قاعدة بيانات تنبض بالواقع.', 'Start with your schema or a template.')}
-            <br />
             {tr(
-              'ولّد بيانات مترابطة، دقيقة، ومصممة للسياق السعودي.',
-              'Generate linked records tailored to Saudi Arabia.',
+              'ولّد بيانات مترابطة تحاكي السوق السعودي لاختبار تطبيقك.',
+              'Generate realistic, connected data for the Saudi market.',
             )}
           </p>
           <div className="hero-actions">
             <button className="primary large" onClick={() => onNavigate('quick')}>
-              {tr('ابدأ التوليد', 'Generate data')} <ArrowUpLeft size={19} />
+              {tr('ابدأ التوليد', 'Generate data')}
             </button>
             <button className="secondary large" onClick={() => onNavigate('chat')}>
-              <MessageSquare size={19} /> {tr('ابدأ بالمحادثة', 'Start a chat')}
+              {tr('ابدأ بالمحادثة', 'Start a chat')}
             </button>
           </div>
-          <button className="text-button" onClick={() => onNavigate('localize')}>
-            {tr('لديّ بيانات أجنبية وأريد توطينها', 'Localize existing data')}{' '}
-            <ArrowUpLeft size={16} />
-          </button>
-          <div className="hero-notes">
-            <span>
-              <Check size={15} /> {tr('علاقات صحيحة', 'Valid relationships')}
-            </span>
-            <span>
-              <Check size={15} /> {tr('توليد قابل للتكرار', 'Repeatable results')}
-            </span>
-            <span>
-              <Check size={15} /> {tr('بياناتك في أمان', 'Private sessions')}
-            </span>
-          </div>
         </div>
-        <div
-          className="hero-art"
-          aria-label={tr('رسم توضيحي لجداول مترابطة', 'Example of linked tables')}
-        >
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="floating-tag">
-            <span /> {tr('العلاقات متسقة', 'Relationships verified')}
-          </div>
-          <div className="diagram-line line-one" />
-          <div className="diagram-line line-two" />
-          <div className="mini-table table-company">
-            <div>
-              <Database size={14} />
-              <code>companies</code>
-              <span>01</span>
-            </div>
-            <p>
-              <i>PK</i>
-              <code>id</code>
-              <b>1</b>
-            </p>
-            <p>
-              <code>name</code>
-              <b>{tr('شركة آفاق', 'Afaq Co.')}</b>
-            </p>
-          </div>
-          <div className="mini-table table-employees">
-            <div>
-              <Database size={14} />
-              <code>employees</code>
-              <span>100</span>
-            </div>
-            <p>
-              <i>PK</i>
-              <code>id</code>
-              <b>1042</b>
-            </p>
-            <p>
-              <code>name</code>
-              <b>{tr('نورة القحطاني', 'Noura Alqahtani')}</b>
-            </p>
-            <p>
-              <i>FK</i>
-              <code>company_id</code>
-              <b>1</b>
-            </p>
-            <p>
-              <code>city</code>
-              <b>{tr('الرياض', 'Riyadh')}</b>
-            </p>
-          </div>
-          <div className="mini-table table-departments">
-            <div>
-              <Database size={14} />
-              <code>departments</code>
-              <span>05</span>
-            </div>
-            <p>
-              <i>PK</i>
-              <code>id</code>
-              <b>3</b>
-            </p>
-            <p>
-              <code>name</code>
-              <b>{tr('الهندسة', 'Engineering')}</b>
-            </p>
-          </div>
-          <div className="verified-note">
-            <ShieldCheck size={22} />
-            <div>
-              <strong>{tr('الدقة تبدأ من العلاقات.', 'Every record connects.')}</strong>
-              <small>
-                {tr('رسم توضيحي · يتأكد رصد من كل مرجع', 'Example · RASD checks each reference')}
-              </small>
-            </div>
-          </div>
-          <div className="art-caption">BUILT ON CONTEXT. CONNECTED BY DESIGN.</div>
-        </div>
+        <div aria-hidden="true" className="horizon" />
       </section>
       <section className="service-section">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">{tr('ثلاث طرق. نتيجة واحدة.', 'Three ways to start')}</span>
-            <h2>{tr('ابدأ من حيث وصل مشروعك.', 'Choose a workflow')}</h2>
-          </div>
-          <p>
-            {tr(
-              'اختر المسار المناسب، ودع التفاصيل لرصد.',
-              'Start with an idea, a schema or existing data.',
-            )}
-          </p>
-        </div>
         <div className="service-cards">
           {services.map((s) => (
             <button
@@ -376,45 +264,13 @@ function Home({ onNavigate }: { onNavigate: (s: Service) => void }) {
               onClick={() => onNavigate(s.key)}
             >
               <div className="card-top">
-                <span className="service-icon">
-                  <s.icon size={24} />
-                </span>
                 <span className="card-number">{s.n}</span>
+                <ArrowUpLeft size={19} />
               </div>
-              <small>{s.en}</small>
               <h3>{s.title}</h3>
               <p>{s.description}</p>
-              <div className="card-bottom">
-                <span>{s.tag}</span>
-                <ArrowUpLeft size={21} />
-              </div>
             </button>
           ))}
-        </div>
-      </section>
-      <section className="trust-strip">
-        <div>
-          <Layers size={22} />
-          <span>
-            <strong>{tr('البنية قبل السجلات', 'Schema first')}</strong>
-            <small>{tr('نفهم الجداول والعلاقات أولاً', 'Map tables and relationships')}</small>
-          </span>
-        </div>
-        <div>
-          <ShieldCheck size={22} />
-          <span>
-            <strong>{tr('نتحقق من الناتج الفعلي', 'Output validation')}</strong>
-            <small>{tr('مفاتيح، حدود، وقواعد منطقية', 'Check keys, limits and rules')}</small>
-          </span>
-        </div>
-        <div>
-          <Globe2 size={22} />
-          <span>
-            <strong>{tr('السياق السعودي حاضر', 'Saudi context')}</strong>
-            <small>
-              {tr('افتراضات واضحة، ومصادر عند توفرها', 'See assumptions and available sources')}
-            </small>
-          </span>
         </div>
       </section>
     </main>
@@ -433,7 +289,8 @@ function ValueQuestion({ plan, onResolve }: { plan: Plan; onResolve: (p: Plan) =
       <p>
         {tr('ما القيم المناسبة للحقل', 'Which values can appear in')}{' '}
         <bdi>{missing.field.name}</bdi> {tr('في', 'in')}{' '}
-        {tr(tableLabel(missing.table), missing.table.replaceAll('_', ' '))}{tr('؟','?')}
+        {tr(tableLabel(missing.table), missing.table.replaceAll('_', ' '))}
+        {tr('؟', '?')}
       </p>
       <p className="muted">
         {tr(
