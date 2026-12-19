@@ -764,7 +764,7 @@ html[lang='en'] .text-button .lucide-arrow-up-left {
 body,
 .app {
   background: #030303;
-  color: white;
+  color: #56ffab;
 }
 .app::after,
 .app::before {
@@ -784,7 +784,7 @@ footer,
 .site-header nav button:hover,
 .languages button,
 .languages button:hover {
-  color: white;
+  color: #56ffab;
 }
 .languages button[aria-pressed='true'] {
   text-shadow: 0 0 12px #fff8;
@@ -793,16 +793,31 @@ footer,
   display: flex;
   align-items: center;
   gap: 10px;
-  color: white;
-  font-weight: 600;
+  color: #56ffab;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  text-shadow: 0 0 15px #ffffff52;
+  text-shadow: 0 0 7px #00ff8877, 0 0 20px #00ff8855;
+  transition: color .25s, text-shadow .25s;
 }
 .origin svg {
   width: 29px;
   flex: none;
-  color: #00ef89;
+  color: #17ff90;
+  transform-origin: bottom center;
+  transition: transform .3s, filter .3s;
   filter: drop-shadow(0 0 3px #00ff91bb) drop-shadow(0 0 9px #00ef8980);
+}
+.origin:is(:hover, :active) {
+  color: #acffd1;
+  text-shadow: 0 0 6px #00ff88, 0 0 24px #00ff88aa;
+}
+.origin:is(:hover, :active) svg {
+  filter: drop-shadow(0 0 4px #00ff91) drop-shadow(0 0 13px #00ff91bb);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .origin:is(:hover, :active) svg {
+    transform: rotate(6deg) scale(1.12);
+  }
 }
 .hero {
   max-width: none;
