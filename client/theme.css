@@ -802,7 +802,7 @@ footer,
   width: 29px;
   flex: none;
   color: #00ef89;
-  filter: drop-shadow(0 0 6px #00ef8966);
+  filter: drop-shadow(0 0 3px #00ff91bb) drop-shadow(0 0 9px #00ef8980);
 }
 .hero {
   max-width: none;
@@ -863,13 +863,14 @@ html[lang='en'] .hero .hero-copy h1 {
   top: 78%;
   height: 90%;
   border-radius: 50%;
-  border: 3px solid #00ff89;
+  border: 3px solid #fff;
   box-shadow:
-    0 0 9px #00ff89,
-    0 0 32px #00ff8966,
-    inset 0 0 28px #00ff8933;
-  background: linear-gradient(#101311, #030303 15%);
-  mask-image: linear-gradient(to bottom, #000 8%, transparent 25%);
+    0 0 5px #fff,
+    0 0 17px #ffffff99,
+    0 0 45px #ffffff4d,
+    inset 0 0 8px #ffffffb0,
+    inset 0 0 36px #ffffff4a;
+  background: linear-gradient(#151515, #030303 15%);
 }
 .service-section {
   border: 0;

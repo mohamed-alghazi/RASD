@@ -4,7 +4,7 @@ We built RASD at the **Tuwaiq and Replit Hackathon** to generate synthetic test 
 
 **Team:** [@mohamed-alghazi](https://github.com/mohamed-alghazi) · [@mirroredmohammed](https://github.com/mirroredmohammed) · [@aysaama](https://github.com/aysaama)
 
-![RASD desktop interface](docs/images/rasd-1440-en.png)
+![RASD desktop interface](docs/images/rasd-1440-glow.png)
 
 ## Features
 
